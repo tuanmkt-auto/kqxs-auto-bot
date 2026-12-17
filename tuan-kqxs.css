@@ -1,0 +1,355 @@
+/* TUẤN AI • KQXS Analytics — Scoped Bridge Stylesheet (UI Kit v1.2)
+ * Toàn bộ selector được cô lập bên trong .tai-shell, .tai-modal, .tai-toast.
+ * Không thêm rule toàn cục cho form, svg, strong, button, h1, p.
+ */
+
+:root {
+  --prod-accent: #24dce5;
+  font-size: calc(16px * var(--tai-scale, 1));
+}
+
+/* Đảm bảo sidebar nav buttons tương thích .tai-scroll .tai-btn */
+.tai-aside .tai-scroll .nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.65em;
+  width: 100%;
+  min-height: 2.75em;
+  padding: 0.42em 0.78em;
+  border-radius: 0.65em;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #c0cee1;
+  font: inherit;
+  font-size: 0.92em;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.tai-aside .tai-scroll .nav-btn:hover {
+  background: #172940;
+  color: #ffffff;
+}
+
+.tai-aside .tai-scroll .nav-btn.active {
+  background: #10304a;
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 #24dce5;
+}
+
+.tai-aside .tai-scroll .nav-btn.active svg {
+  color: #52e3ee;
+}
+
+/* Topbar utilities */
+.tai-topbar-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+
+.tai-topbar-tools select {
+  width: auto !important;
+  min-height: 2.35em;
+  padding: 0.3em 0.75em;
+  font-size: 0.86em;
+}
+
+.tai-topbar-tools .tai-btn {
+  min-height: 2.35em;
+  padding: 0.32em 0.85em;
+  font-size: 0.86em;
+}
+
+/* Giữ input checkbox, range và label inline trong .tai-view */
+.tai-shell .tai-view input[type="checkbox"] {
+  width: 1.05em !important;
+  height: 1.05em !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  border-radius: 0.25em;
+  flex: none;
+}
+
+.tai-shell .tai-view input[type="range"] {
+  min-height: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+.tai-shell .tai-view label.flex,
+.tai-shell .tai-view label.inline-flex {
+  display: inline-flex;
+  margin: 0;
+  font-size: inherit;
+}
+
+.tai-shell .tai-view label.block {
+  display: block;
+  margin: 0 0 0.25rem;
+}
+
+.tai-shell .tai-view select:not(.w-full),
+.tai-shell .tai-view input:not(.w-full) {
+  width: auto;
+}
+
+.tai-shell .tai-view .tai-seg .tai-btn[aria-pressed="true"] {
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--edge);
+}
+
+/* Hero Gradient theo thương hiệu TUẤN AI */
+:root:not(.light) .tai-view .hero-gradient {
+  background: linear-gradient(135deg, #0b1c36 0%, #103259 58%, #0e5a78 100%);
+  border: 1px solid rgba(36, 220, 229, 0.28);
+}
+
+:root.light .tai-view .hero-gradient {
+  background: linear-gradient(135deg, #083b5c 0%, #00708c 60%, #0284c7 100%);
+}
+
+/* Giữ chữ trắng/sáng rõ nét bên trong Hero Banner ở cả Dark & Light mode */
+.tai-shell .tai-view .hero-gradient h1,
+.tai-shell .tai-view .hero-gradient .text-white {
+  color: #ffffff !important;
+}
+
+.tai-shell .tai-view .hero-gradient p,
+.tai-shell .tai-view .hero-gradient .text-blue-100,
+.tai-shell .tai-view .hero-gradient .text-sky-100 {
+  color: #e0f2fe !important;
+}
+
+/* Đảm bảo Sidebar drawer trên mobile luôn nằm trên .tai-view (z-10) và .tai-topbar */
+.tai-shell .tai-topbar {
+  z-index: 20;
+}
+
+.tai-shell.compact .tai-aside {
+  z-index: 60 !important;
+}
+
+/* Dark Mode Scope Overrides cho các thẻ nội dung hiện có */
+:root:not(.light) .tai-view .bg-white,
+:root:not(.light) .tai-modal .bg-white {
+  background-color: var(--card) !important;
+  color: var(--ink);
+}
+
+:root:not(.light) .tai-view .bg-slate-50,
+:root:not(.light) .tai-view .bg-slate-50\/60,
+:root:not(.light) .tai-view .bg-slate-50\/70,
+:root:not(.light) .tai-view .bg-slate-100,
+:root:not(.light) .tai-modal .bg-slate-50 {
+  background-color: var(--field) !important;
+}
+
+:root:not(.light) .tai-view .bg-slate-200,
+:root:not(.light) .tai-view .hover\:bg-slate-200:hover,
+:root:not(.light) .tai-view .hover\:bg-slate-100:hover {
+  background-color: #1c2d48 !important;
+}
+
+:root:not(.light) .tai-view .bg-slate-800 {
+  background-color: #1e3352 !important;
+}
+
+:root:not(.light) .tai-view .bg-slate-900 {
+  background-color: #091221 !important;
+  border-color: var(--edge);
+}
+
+:root:not(.light) .tai-view .border-slate-100,
+:root:not(.light) .tai-view .border-slate-200,
+:root:not(.light) .tai-view .border-slate-300,
+:root:not(.light) .tai-modal .border-slate-100,
+:root:not(.light) .tai-modal .border-slate-200,
+:root:not(.light) .tai-view .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--edge) !important;
+}
+
+:root:not(.light) .tai-view .text-slate-900,
+:root:not(.light) .tai-view .text-slate-800,
+:root:not(.light) .tai-view .text-slate-700,
+:root:not(.light) .tai-modal .text-slate-800,
+:root:not(.light) .tai-modal .text-slate-700 {
+  color: var(--ink) !important;
+}
+
+:root:not(.light) .tai-view .text-slate-600,
+:root:not(.light) .tai-view .text-slate-500,
+:root:not(.light) .tai-view .text-slate-400,
+:root:not(.light) .tai-modal .text-slate-500 {
+  color: var(--muted) !important;
+}
+
+/* 5 màu trạng thái ngữ nghĩa cho Dark Mode */
+:root:not(.light) .tai-view .bg-emerald-50,
+:root:not(.light) .tai-view .bg-emerald-50\/30,
+:root:not(.light) .tai-view .bg-emerald-50\/70,
+:root:not(.light) .tai-view .bg-emerald-100 {
+  background-color: var(--ok-bg) !important;
+}
+
+:root:not(.light) .tai-view .text-emerald-700,
+:root:not(.light) .tai-view .text-emerald-800,
+:root:not(.light) .tai-view .text-emerald-600 {
+  color: var(--ok) !important;
+}
+
+:root:not(.light) .tai-view .border-emerald-200,
+:root:not(.light) .tai-view .border-emerald-300 {
+  border-color: color-mix(in srgb, var(--ok) 40%, transparent) !important;
+}
+
+:root:not(.light) .tai-view .bg-blue-50,
+:root:not(.light) .tai-view .bg-indigo-50,
+:root:not(.light) .tai-view .bg-indigo-50\/60,
+:root:not(.light) .tai-view .bg-indigo-50\/80,
+:root:not(.light) .tai-view .bg-sky-50,
+:root:not(.light) .tai-view .bg-sky-100,
+:root:not(.light) .tai-modal .bg-blue-50 {
+  background-color: var(--info-bg) !important;
+}
+
+:root:not(.light) .tai-view .text-blue-700,
+:root:not(.light) .tai-view .text-blue-800,
+:root:not(.light) .tai-view .text-blue-600,
+:root:not(.light) .tai-view .text-indigo-700,
+:root:not(.light) .tai-view .text-indigo-800,
+:root:not(.light) .tai-view .text-indigo-900,
+:root:not(.light) .tai-view .text-sky-700,
+:root:not(.light) .tai-modal .text-blue-700,
+:root:not(.light) .tai-modal .text-blue-900 {
+  color: var(--info) !important;
+}
+
+:root:not(.light) .tai-view .border-blue-100,
+:root:not(.light) .tai-view .border-blue-200,
+:root:not(.light) .tai-view .border-indigo-200,
+:root:not(.light) .tai-view .border-indigo-300,
+:root:not(.light) .tai-modal .border-blue-100 {
+  border-color: color-mix(in srgb, var(--info) 40%, transparent) !important;
+}
+
+:root:not(.light) .tai-view .bg-amber-50,
+:root:not(.light) .tai-view .bg-amber-50\/70,
+:root:not(.light) .tai-view .bg-amber-100,
+:root:not(.light) .tai-view .bg-amber-100\/70,
+:root:not(.light) .tai-modal .bg-amber-50 {
+  background-color: var(--warn-bg) !important;
+}
+
+:root:not(.light) .tai-view .text-amber-600,
+:root:not(.light) .tai-view .text-amber-700,
+:root:not(.light) .tai-view .text-amber-800,
+:root:not(.light) .tai-view .text-amber-900,
+:root:not(.light) .tai-modal .text-amber-700,
+:root:not(.light) .tai-modal .text-amber-900 {
+  color: var(--warn) !important;
+}
+
+:root:not(.light) .tai-view .border-amber-200,
+:root:not(.light) .tai-view .border-amber-300,
+:root:not(.light) .tai-modal .border-amber-100 {
+  border-color: color-mix(in srgb, var(--warn) 40%, transparent) !important;
+}
+
+:root:not(.light) .tai-view .bg-rose-50,
+:root:not(.light) .tai-view .bg-rose-50\/40,
+:root:not(.light) .tai-view .bg-rose-50\/70,
+:root:not(.light) .tai-view .bg-rose-100 {
+  background-color: var(--danger-bg) !important;
+}
+
+:root:not(.light) .tai-view .text-rose-600,
+:root:not(.light) .tai-view .text-rose-700,
+:root:not(.light) .tai-view .text-rose-800 {
+  color: var(--danger) !important;
+}
+
+:root:not(.light) .tai-view .border-rose-200,
+:root:not(.light) .tai-view .border-rose-300 {
+  border-color: color-mix(in srgb, var(--danger) 42%, transparent) !important;
+}
+
+:root:not(.light) .tai-view .bg-purple-50,
+:root:not(.light) .tai-view .bg-purple-100 {
+  background-color: #1f1b3a !important;
+}
+
+:root:not(.light) .tai-view .text-purple-600,
+:root:not(.light) .tai-view .text-purple-700,
+:root:not(.light) .tai-modal .text-purple-700 {
+  color: #c4b5fd !important;
+}
+
+/* Giữ màu sắc sắc nét cho các chip số trong Hero Banner trên cả Dark & Light */
+.tai-view .hero-gradient #hero2D button,
+.tai-view .hero-gradient #hero3D span.bg-white\/95,
+.tai-view .hero-gradient #hero4D span.bg-white\/95 {
+  background: rgba(8, 15, 30, 0.72) !important;
+  color: #f5f8ff !important;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+:root.light .tai-view .hero-gradient #hero2D button,
+:root.light .tai-view .hero-gradient #hero3D span.bg-white\/95,
+:root.light .tai-view .hero-gradient #hero4D span.bg-white\/95 {
+  background: rgba(255, 255, 255, 0.96) !important;
+  color: #0f1e36 !important;
+}
+
+.tai-view .hero-gradient #copyAllBtn {
+  background: var(--action) !important;
+  color: var(--on) !important;
+}
+
+/* Nút chuyển tab con (2/3/4 số, Kho dữ liệu) đồng bộ Dark/Light */
+:root:not(.light) .tai-view .digit-filter.bg-white,
+:root:not(.light) .tai-view .hreg-btn.bg-white {
+  background-color: var(--card) !important;
+  color: var(--action) !important;
+  border: 1px solid var(--edge);
+}
+
+/* Heatmap cells ở Dark mode: giữ màu rõ độ tương phản */
+:root:not(.light) .tai-view #heatmapGrid .bg-sky-100 {
+  background-color: #102642 !important;
+  color: #93c5fd !important;
+  border-color: #1e40af !important;
+}
+
+:root:not(.light) .tai-view #heatmapGrid .bg-amber-100 {
+  background-color: #332711 !important;
+  color: #fcd34d !important;
+  border-color: #92400e !important;
+}
+
+/* Bảng dữ liệu sticky header & hover row trong Dark mode */
+:root:not(.light) .tai-view thead tr {
+  background-color: var(--field) !important;
+}
+
+:root:not(.light) .tai-view tbody tr:hover {
+  background-color: rgba(36, 220, 229, 0.05) !important;
+}
+
+/* Thu gọn mượt trên mobile dưới 850px */
+@media (max-width: 850px) {
+  .tai-topbar-tools {
+    width: 100%;
+    margin-left: 0;
+  }
+  .tai-topbar-tools select {
+    flex: 1 1 auto;
+  }
+}

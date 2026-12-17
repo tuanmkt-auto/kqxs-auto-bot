@@ -1,0 +1,824 @@
+:root {
+  --bg: #0d1627;
+  --card: #142139;
+  --edge: #2b405c;
+  --ink: #f5f8ff;
+  --muted: #a8b9d0;
+  --action: #24dce5;
+  --on: #081426;
+  --field: #0b1526;
+  --hint: #64dfe9;
+  --side: #080f1e;
+  --ok: #34d399;
+  --ok-bg: #0f2e28;
+  --info: #60a5fa;
+  --info-bg: #102642;
+  --warn: #fbbf24;
+  --warn-bg: #332711;
+  --danger: #f87171;
+  --danger-bg: #361720;
+  --danger-solid: #dc2626;
+  --idle: #94a3b8;
+  --idle-bg: #1b283c;
+  --prod-accent: #24dce5;
+  --tai-scale: 1;
+  color-scheme: dark;
+}
+
+:root.light {
+  --bg: #f2f6fc;
+  --card: #ffffff;
+  --ink: #101b30;
+  --muted: #52647a;
+  --edge: #ccd8e8;
+  --field: #f8fbff;
+  --action: #00708c;
+  --on: #ffffff;
+  --hint: #00647d;
+  --ok: #0f764a;
+  --ok-bg: #e6f7ef;
+  --info: #1d4ed8;
+  --info-bg: #e8f1fe;
+  --warn: #9a5b00;
+  --warn-bg: #fef5e3;
+  --danger: #b91c1c;
+  --danger-bg: #feecec;
+  --danger-solid: #c81e1e;
+  --idle: #475569;
+  --idle-bg: #edf2f7;
+  color-scheme: light;
+}
+
+.tai-body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Be Vietnam Pro", "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+.tai-shell,
+.tai-shell *,
+.tai-modal,
+.tai-modal *,
+.tai-toast {
+  box-sizing: border-box;
+}
+
+.tai-shell,
+.tai-modal,
+.tai-toast {
+  font-family: "Be Vietnam Pro", "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-size: calc(14px * var(--tai-scale, 1));
+  line-height: 1.5;
+}
+
+.tai-shell {
+  display: flex;
+  align-items: stretch;
+  height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.tai-row,
+.tai-sidehead,
+.tai-topbar,
+.tai-btn,
+.tai-item,
+.tai-crumb,
+.tai-pagehead,
+.tai-modal-head {
+  display: flex;
+  align-items: center;
+  gap: 0.72em;
+}
+
+/* Sidebar (luôn giữ Navy thương hiệu mẹ) */
+.tai-aside {
+  background: var(--side);
+  color: #f5f8ff;
+  --edge: #24354d;
+  --field: #101d31;
+  --muted: #a8b9d0;
+  --hint: #52e3ee;
+  /* Sidebar luôn tối: giữ bộ màu chữ & trạng thái của Dark mode kể cả khi trang ở Light mode */
+  --ink: #f5f8ff;
+  --ok: #34d399; --ok-bg: #0f2e28;
+  --info: #60a5fa; --info-bg: #102642;
+  --warn: #fbbf24; --warn-bg: #332711;
+  --danger: #f87171; --danger-bg: #361720;
+  --idle: #94a3b8; --idle-bg: #1b283c;
+  width: 17.85em;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--edge);
+}
+
+.tai-sidehead,
+.tai-topbar {
+  border-bottom: 1px solid var(--edge);
+  min-height: 4.42em;
+  padding: 0.72em 1.42em;
+}
+
+.tai-sidehead {
+  min-height: 6.55em;
+}
+
+.tai-logo {
+  width: 3.42em;
+  flex: none;
+}
+
+.tai-logo img,
+.tai-logo svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.tai-brand {
+  min-width: 0;
+}
+
+.tai-brand-name {
+  display: block;
+  font-size: 1.42em;
+  line-height: 1.15;
+  letter-spacing: 0.035em;
+  color: #f5f8ff;
+}
+
+.tai-product {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  margin-top: 0.2em;
+  font-size: 0.93em;
+  color: var(--muted);
+  line-height: 1.3;
+}
+
+.tai-prod-dot {
+  width: 0.58em;
+  height: 0.58em;
+  border-radius: 50%;
+  background: var(--prod-accent);
+  flex: none;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--prod-accent) 26%, transparent);
+}
+
+.tai-prod-pill {
+  white-space: nowrap;
+  font-size: 0.8em;
+  font-weight: 600;
+  padding: 0.14em 0.55em;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--prod-accent) 16%, transparent);
+  color: var(--ink);
+  border: 1px solid color-mix(in srgb, var(--prod-accent) 42%, transparent);
+}
+
+.tai-aside .tai-prod-pill {
+  color: #e6f2ff;
+}
+
+.tai-shell small,
+.tai-shell p,
+.tai-shell label,
+.tai-crumb,
+.tai-modal p,
+.tai-modal small,
+.tai-modal label {
+  color: var(--muted);
+}
+
+/* Controls scoped */
+.tai-btn,
+.tai-shell input,
+.tai-shell select,
+.tai-shell textarea,
+.tai-modal input,
+.tai-modal select,
+.tai-modal textarea {
+  border: 1px solid var(--edge);
+  border-radius: 0.65em;
+  padding: 0.62em 0.92em;
+  font: inherit;
+  background: var(--field);
+  color: var(--ink);
+  min-height: 2.85em;
+  max-width: 100%;
+}
+
+.tai-btn,
+.tai-shell select,
+.tai-modal select {
+  cursor: pointer;
+}
+
+.tai-btn {
+  justify-content: center;
+  font-weight: 600;
+  transition: border-color 0.15s ease, background-color 0.15s ease, filter 0.15s ease;
+}
+
+.tai-btn:hover {
+  border-color: var(--hint);
+}
+
+.tai-btn:disabled,
+.tai-btn[disabled] {
+  cursor: not-allowed;
+  opacity: 0.48;
+  filter: none;
+}
+
+.tai-btn:disabled:hover {
+  border-color: var(--edge);
+}
+
+.tai-btn-primary:disabled:hover,
+.tai-btn-danger-solid:disabled:hover,
+.tai-seg .tai-btn:disabled:hover {
+  border-color: transparent;
+}
+
+.tai-hint {
+  margin: 0.6em 0 0 !important;
+}
+
+.tai-shell label output {
+  color: var(--ink);
+  font-weight: 600;
+  margin-left: 0.3em;
+}
+
+.tai-shell :focus-visible,
+.tai-modal :focus-visible {
+  outline: 2px solid var(--hint);
+  outline-offset: 2px;
+}
+
+.tai-ico {
+  width: 1.35em;
+  height: 1.35em;
+  flex: none;
+}
+
+.tai-scroll {
+  overflow: auto;
+  flex: 1;
+  padding: 0.85em;
+  scrollbar-width: thin;
+}
+
+.tai-scroll .tai-btn,
+.tai-status-btn {
+  background: transparent;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 3.05em;
+  border-color: transparent;
+  color: #c0cee1;
+  font-weight: 500;
+  text-align: left;
+}
+
+.tai-scroll .tai-btn.active {
+  background: #10304a;
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 #24dce5;
+}
+
+.tai-scroll .tai-btn.active .tai-ico {
+  color: #52e3ee;
+}
+
+.tai-scroll .tai-btn:hover,
+.tai-status-btn:hover {
+  background: #172940;
+  border-color: transparent;
+}
+
+.tai-cap {
+  display: block;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.78em;
+  letter-spacing: 0.1em;
+  margin: 1.15em 0.9em 0.55em;
+  text-transform: uppercase;
+}
+
+.tai-footer,
+#tools {
+  border-top: 1px solid var(--edge);
+  padding: 0.72em 0;
+}
+
+#tools {
+  margin-top: 1em;
+}
+
+.tai-footer {
+  padding: 0.58em 0.85em 1em;
+}
+
+.tai-footer .tai-row .tai-btn {
+  flex: 1;
+  padding-inline: 0.55em;
+  color: #e6effb;
+  background: #101d31;
+  border-color: #24354d;
+  white-space: nowrap;
+}
+
+.tai-status-btn {
+  font-size: 0.93em;
+  justify-content: space-between;
+  margin-bottom: 0.35em;
+}
+
+/* Main workspace */
+.tai-main {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  container-type: inline-size;
+}
+
+.tai-topbar {
+  background: var(--card);
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  flex-wrap: wrap;
+}
+
+.tai-app-switch {
+  margin-left: auto;
+}
+
+.tai-view {
+  max-width: 112.8em;
+  margin: 0 auto;
+  padding: 1.72em;
+}
+
+.tai-view h1,
+.tai-view h2,
+.tai-view h3,
+.tai-view p,
+.tai-modal h2,
+.tai-modal p {
+  margin: 0 0 0.85em;
+}
+
+.tai-pagehead {
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  margin-bottom: 1.25em;
+}
+
+.tai-pagehead h1 {
+  font-size: 1.78em;
+  line-height: 1.2;
+  margin-bottom: 0.2em;
+}
+
+.tai-pagehead p {
+  margin: 0;
+}
+
+.tai-view h2,
+.tai-modal h2 {
+  font-size: 1.22em;
+  line-height: 1.3;
+}
+
+/* Segmented Mode Switch */
+.tai-seg {
+  display: inline-flex;
+  padding: 0.22em;
+  border-radius: 0.75em;
+  background: var(--field);
+  border: 1px solid var(--edge);
+  gap: 0.22em;
+}
+
+.tai-seg .tai-btn {
+  min-height: 2.35em;
+  padding: 0.38em 0.95em;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.93em;
+}
+
+.tai-seg .tai-btn[aria-pressed="true"] {
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+  border: 1px solid var(--edge);
+}
+
+/* Grids & Cards */
+.tai-grid {
+  display: grid;
+  grid-template-columns: minmax(21.4em, 36%) minmax(0, 1fr);
+  gap: 1.15em;
+  align-items: start;
+}
+
+.tai-grid.tai-live {
+  grid-template-columns: minmax(0, 1fr) minmax(17.5em, 31%);
+}
+
+.tai-card,
+.tai-modal {
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  border-radius: 1em;
+  padding: 1.42em;
+  min-width: 0;
+}
+
+.tai-card + .tai-card {
+  margin-top: 1.15em;
+}
+
+/* Hai card nằm cạnh nhau trong grid không cần khoảng cách trên */
+.tai-grid > .tai-card + .tai-card {
+  margin-top: 0;
+}
+
+.tai-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75em;
+  margin-bottom: 0.85em;
+  flex-wrap: wrap;
+}
+
+.tai-card-head h2 {
+  margin: 0;
+}
+
+.tai-shell label,
+.tai-modal label {
+  display: grid;
+  gap: 0.42em;
+  margin: 1em 0;
+  font-size: 0.93em;
+}
+
+.tai-shell input,
+.tai-shell textarea,
+.tai-shell label select,
+.tai-modal input,
+.tai-modal textarea {
+  width: 100%;
+  min-width: 0;
+  color: var(--ink);
+}
+
+.tai-shell textarea {
+  resize: vertical;
+}
+
+.tai-view .tai-row,
+.tai-modal .tai-row {
+  flex-wrap: wrap;
+}
+
+/* Action Buttons */
+.tai-btn-primary {
+  background: var(--action);
+  color: var(--on);
+  border-color: transparent;
+  min-height: 3.14em;
+  padding-inline: 1.55em;
+}
+
+.tai-btn-primary:hover {
+  filter: brightness(1.07);
+  border-color: transparent;
+}
+
+.tai-btn-danger {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 42%, transparent);
+}
+
+.tai-btn-danger:hover {
+  border-color: var(--danger);
+}
+
+.tai-btn-danger-solid {
+  background: var(--danger-solid);
+  color: #ffffff;
+  border-color: transparent;
+  min-height: 3.14em;
+  padding-inline: 1.35em;
+}
+
+.tai-btn-danger-solid:hover {
+  filter: brightness(1.08);
+  border-color: transparent;
+}
+
+.tai-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75em;
+  flex-wrap: wrap;
+  margin-top: 1.15em;
+}
+
+/* List Items & Semantic Status Tags */
+.tai-item {
+  border-top: 1px solid var(--edge);
+  padding: 1.05em 0;
+  flex-wrap: wrap;
+}
+
+.tai-card-head + .tai-item,
+.tai-item:first-child {
+  border-top: 0;
+  padding-top: 0.25em;
+}
+
+.tai-item b {
+  margin-right: auto;
+  font-weight: 600;
+}
+
+.tai-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42em;
+  padding: 0.28em 0.72em;
+  border-radius: 0.58em;
+  font-size: 0.88em;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.tai-tag::before {
+  content: "";
+  width: 0.48em;
+  height: 0.48em;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+
+.tai-tag-ok { color: var(--ok); background: var(--ok-bg); }
+.tai-tag-info { color: var(--info); background: var(--info-bg); }
+.tai-tag-warn { color: var(--warn); background: var(--warn-bg); }
+.tai-tag-danger { color: var(--danger); background: var(--danger-bg); }
+.tai-tag-idle { color: var(--idle); background: var(--idle-bg); }
+
+/* Scope & Cost Meta Box */
+.tai-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75em;
+  flex-wrap: wrap;
+  padding: 0.75em 0.95em;
+  border-radius: 0.72em;
+  background: var(--field);
+  border: 1px solid var(--edge);
+  font-size: 0.92em;
+  margin-top: 0.85em;
+}
+
+.tai-meta strong {
+  color: var(--ink);
+}
+
+/* Empty State & Error Box */
+.tai-empty {
+  text-align: center;
+  padding: 2.2em 1.2em;
+  border: 1px dashed var(--edge);
+  border-radius: 0.85em;
+  background: var(--field);
+}
+
+.tai-empty h3 {
+  font-size: 1.08em;
+  margin-bottom: 0.35em;
+  color: var(--ink);
+}
+
+.tai-empty p {
+  margin: 0 auto 1.1em;
+  max-width: 34em;
+  font-size: 0.93em;
+}
+
+.tai-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  flex-wrap: wrap;
+  padding: 0.95em 1.15em;
+  border-radius: 0.85em;
+  background: var(--danger-bg);
+  border: 1px solid color-mix(in srgb, var(--danger) 42%, transparent);
+  color: var(--danger);
+  margin-bottom: 1.15em;
+}
+
+.tai-error strong {
+  display: block;
+  margin-bottom: 0.15em;
+}
+
+.tai-error span {
+  font-size: 0.92em;
+  opacity: 0.92;
+}
+
+/* 9:16 Stage Preview (giữ màu sân khấu độc lập) */
+.tai-stage {
+  aspect-ratio: 9 / 16;
+  background: radial-gradient(ellipse at 50% 78%, #185577, transparent 55%), linear-gradient(145deg, #102c51, #070d20);
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+  border-radius: 0.72em;
+  color: #ffffff;
+  padding: 0.85em;
+  gap: 0.6em;
+}
+
+.tai-stage.tai-stage-zen {
+  background: radial-gradient(ellipse at 50% 75%, #24574c, transparent 58%), linear-gradient(155deg, #132c2a, #0a1419);
+}
+
+.tai-stage b {
+  color: #ffdc93;
+  font-size: 1.35em;
+  letter-spacing: 0.02em;
+}
+
+.tai-stage small {
+  color: #ccdef0;
+}
+
+/* Modal & Toast */
+.tai-modal {
+  width: min(32em, 94vw);
+  overflow-wrap: anywhere;
+  padding: 1.35em;
+}
+
+.tai-modal::backdrop {
+  background: rgba(3, 9, 23, 0.68);
+}
+
+.tai-modal-head {
+  justify-content: space-between;
+  margin-bottom: 0.85em;
+}
+
+.tai-modal-head h2 {
+  margin: 0;
+}
+
+.tai-close-form {
+  margin: 0;
+}
+
+.tai-icon-btn {
+  min-height: 2.3em;
+  padding: 0.25em 0.65em;
+}
+
+.tai-modal img {
+  width: 16.4em;
+  max-width: 100%;
+  display: block;
+  margin: 1.1em auto;
+}
+
+.tai-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.65em;
+  flex-wrap: wrap;
+  margin-top: 1.25em;
+}
+
+.tai-toast {
+  position: fixed;
+  bottom: 1.3em;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--bg);
+  padding: 0.72em 1.4em;
+  border-radius: 0.85em;
+  font-weight: 600;
+  z-index: 10;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+
+.tai-toast:empty,
+.tai-shell [hidden],
+.tai-shell.closed .tai-aside {
+  display: none !important;
+}
+
+/* Responsive */
+@container (max-width: 740px) {
+  .tai-grid,
+  .tai-grid.tai-live {
+    grid-template-columns: 1fr;
+  }
+  .tai-view {
+    padding: 1em;
+  }
+  .tai-stage {
+    max-width: 22em;
+    margin: 0 auto;
+  }
+  .tai-crumb {
+    display: none;
+  }
+  .tai-topbar {
+    padding: 0.58em;
+  }
+}
+
+.tai-closemenu {
+  display: none;
+  margin-left: auto;
+  padding: 0.28em 0.62em;
+  min-height: 2.3em;
+}
+
+.tai-shell.compact .tai-closemenu {
+  display: inline-flex;
+}
+
+.tai-shell.compact .tai-aside {
+  position: fixed;
+  inset: 0 auto 0 0;
+  max-width: 88vw;
+  z-index: 5;
+  box-shadow: 0 0 0 100vw rgba(3, 9, 23, 0.62);
+}
+
+.tai-shell.compact:not(.closed) .tai-main {
+  pointer-events: none;
+}
+
+.tai-shell.compact .tai-sidehead {
+  padding: 0.65em 0.85em;
+  min-height: 4.6em;
+}
+
+.tai-shell.compact .tai-logo {
+  width: 2.6em;
+}
+
+.tai-shell.compact .tai-brand-name {
+  font-size: 1.2em;
+}
+
+@media (max-width: 850px) {
+  .tai-aside {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 5;
+    box-shadow: 0 0 0 100vw rgba(3, 9, 23, 0.62);
+  }
+  .tai-shell:not(.closed) .tai-main {
+    pointer-events: none;
+  }
+}
+
+@media (max-height: 600px) {
+  .tai-sidehead {
+    min-height: 4.3em;
+  }
+  .tai-footer {
+    padding-block: 0.35em;
+  }
+}

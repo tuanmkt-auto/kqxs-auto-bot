@@ -3,195 +3,193 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TUẤN AI — Phân Tích KQXS &amp; Gợi Ý Số Tự Động</title>
+  <title>TUẤN AI — KQXS Analytics &amp; Gợi Ý Số Tự Động</title>
   <link rel="icon" type="image/png" href="assets/tuan-ai-icon.png" />
   <link rel="apple-touch-icon" href="assets/tuan-ai-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="ui.css" />
+  <link rel="stylesheet" href="tuan-kqxs.css" />
   <style>
-    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
-    .sidebar-gradient { background: linear-gradient(180deg, #0f1e36 0%, #162b4d 100%); }
-    .hero-gradient { background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 55%, #0ea5e9 100%); }
-    .heat-cell { transition: transform 0.15s ease, box-shadow 0.15s ease; }
-    .heat-cell:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15); z-index: 10; }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .tai-view .heat-cell { transition: transform 0.15s ease, box-shadow 0.15s ease; }
+    .tai-view .heat-cell:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15); z-index: 10; }
   </style>
-  <meta name="theme-color" content="#0f1e36" />
+  <meta name="theme-color" content="#080f1e" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Tuấn AI KQXS" />
   <link rel="manifest" href="manifest.json" />
 </head>
-<body class="bg-slate-100 text-slate-800 antialiased">
+<body class="tai-body antialiased">
 
-  <div class="min-h-screen flex flex-col lg:flex-row">
-    <!-- Mobile Header -->
-    <header class="lg:hidden sidebar-gradient text-white px-4 py-3 flex items-center justify-between sticky top-0 z-30 shadow-md">
-      <div class="flex items-center gap-2.5">
-        <img src="assets/tuan-ai-icon.png" alt="Tuấn AI" class="w-8 h-8 rounded-lg object-cover border border-sky-400/40" />
-        <div>
-          <div class="font-bold text-sm tracking-wide">TUẤN AI</div>
-          <div class="text-[11px] text-sky-200/80">KQXS &amp; Thống kê tự động</div>
+  <div id="shell" class="tai-shell">
+    <!-- Left Navigation Sidebar (TUẤN AI Branded House) -->
+    <aside id="aside" class="tai-aside">
+      <header class="tai-sidehead">
+        <div id="logo" class="tai-logo" aria-hidden="true">
+          <svg aria-hidden="true" viewBox="0 0 50 50">
+            <defs>
+              <linearGradient id="tuan-logo-grad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#1689e8"/>
+                <stop offset="1" stop-color="#16e7eb"/>
+              </linearGradient>
+            </defs>
+            <g stroke="url(#tuan-logo-grad)" stroke-width="2.5" fill="none">
+              <path d="M24 5H10C-2 5 0 21 10 20Q17 20 25 12T41 5C52 5 49 19 41 19Q31 19 31 29V40C31 49 19 49 19 40V22M10 12L19 16M41 12H32L25 20M19 30L25 37M31 27V34"/>
+            </g>
+            <g fill="#24dce5">
+              <circle cx="24" cy="5" r="3"/><circle cx="10" cy="12" r="3"/><circle cx="41" cy="12" r="3"/><circle cx="25" cy="37" r="3"/>
+            </g>
+          </svg>
         </div>
-      </div>
-      <button id="mobileMenuBtn" class="p-2 rounded-lg bg-white/10 hover:bg-white/20" aria-label="Mở menu">
-        <i data-lucide="menu" class="w-5 h-5"></i>
-      </button>
-    </header>
-
-    <!-- Sidebar -->
-    <aside id="sidebar" class="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 sidebar-gradient text-slate-200 z-40 shadow-xl">
-      <div class="px-4 py-3.5 flex items-center gap-3 border-b border-white/10">
-        <img src="assets/tuan-ai-icon.png" alt="Tuấn AI" class="w-10 h-10 rounded-xl object-cover shadow-lg shadow-blue-500/30 border border-sky-400/30" />
-        <div>
-          <div class="font-extrabold text-white tracking-tight text-base">TUẤN AI</div>
-          <div class="text-xs text-sky-300/80">KQXS v4.1 • Cầu &amp; Quản trị vốn</div>
-        </div>
-      </div>
-
-      <nav class="flex-1 px-3 py-1.5 space-y-1.5 overflow-y-auto" id="sidebarNav">
-        <div>
-          <div class="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-sky-300/70">XS Truyền Thống (3 Miền)</div>
-          <div class="space-y-1">
-            <button data-tab="overview" class="nav-btn w-full flex items-center gap-3 px-3 py-1 rounded-lg text-[12.5px] font-medium bg-blue-600 text-white shadow-md shadow-blue-900/30">
-              <i data-lucide="sparkles" class="w-4 h-4"></i>
-              <span>Gợi ý Hôm nay</span>
-            </button>
-            <button data-tab="overview" data-region="mb" class="nav-btn w-full flex items-center gap-3 px-3 py-1 rounded-lg text-[12.5px] font-medium text-slate-300 hover:bg-white/10 hover:text-white transition">
-              <i data-lucide="map-pin" class="w-4 h-4"></i>
-              <span>Miền Bắc</span>
-            </button>
-            <button data-tab="overview" data-region="mn" class="nav-btn w-full flex items-center gap-3 px-3 py-1 rounded-lg text-[12.5px] font-medium text-slate-300 hover:bg-white/10 hover:text-white transition">
-              <i data-lucide="sun" class="w-4 h-4"></i>
-              <span>Miền Nam</span>
-            </button>
-            <button data-tab="overview" data-region="mt" class="nav-btn w-full flex items-center gap-3 px-3 py-1 rounded-lg text-[12.5px] font-medium text-slate-300 hover:bg-white/10 hover:text-white transition">
-              <i data-lucide="compass" class="w-4 h-4"></i>
-              <span>Miền Trung</span>
-            </button>
-            <button data-tab="heatmap" class="nav-btn w-full flex items-center gap-3 px-3 py-1 rounded-lg text-[12.5px] font-medium text-slate-300 hover:bg-white/10 hover:text-white transition">
-              <i data-lucide="grid-3x3" class="w-4 h-4"></i>
-              <span>Bảng nhiệt 00–99</span>
-            </button>
-            <button data-tab="multiDigit" class="nav-btn w-full flex items-center gap-3 px-3 py-1 rounded-lg text-[12.5px] font-medium text-slate-300 hover:bg-white/10 hover:text-white transition">
-              <i data-lucide="layers" class="w-4 h-4"></i>
-              <span>Phân tích 3 số &amp; 4 số</span>
-            </button>
-            <button data-tab="backtest" class="nav-btn w-full flex items-center gap-3 px-3 py-1 rounded-lg text-[12.5px] font-medium text-slate-300 hover:bg-white/10 hover:text-white transition">
-              <i data-lucide="history" class="w-4 h-4"></i>
-              <span>Kiểm chứng (Backtest)</span>
-            </button>
-            <button data-tab="tickets" class="nav-btn w-full flex items-center justify-between px-3 py-1 rounded-lg text-[12.5px] font-medium text-slate-300 hover:bg-white/10 hover:text-white transition">
-              <span class="flex items-center gap-3"><i data-lucide="ticket-check" class="w-4 h-4 text-amber-300"></i><span>Sổ Vé &amp; Tự Chấm KQ</span></span>
-              <span id="myTicketsCountBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-200 font-bold">0 vé</span>
-            </button>
+        <div class="tai-brand">
+          <strong class="tai-brand-name">TUẤN AI</strong>
+          <div id="product" class="tai-product">
+            <span class="tai-prod-dot"></span>
+            <span>KQXS Analytics</span>
           </div>
         </div>
+        <button type="button" id="closemenu" class="tai-btn tai-closemenu" aria-label="Đóng menu" data-a="menu">×</button>
+      </header>
 
-        <div>
-          <div class="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-amber-300/80">Vietlott Điện Toán</div>
-          <div class="space-y-1">
-            <button data-tab="vietlott" data-vgame="mega645" class="nav-btn w-full flex items-center justify-between px-3 py-1 rounded-lg text-[12.5px] font-medium text-slate-300 hover:bg-white/10 hover:text-white transition">
-              <span class="flex items-center gap-3"><i data-lucide="circle-dot" class="w-4 h-4 text-rose-400"></i><span>Mega 6/45</span></span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-200">31.4tỷ</span>
-            </button>
-            <button data-tab="vietlott" data-vgame="power655" class="nav-btn w-full flex items-center justify-between px-3 py-1 rounded-lg text-[12.5px] font-medium text-slate-300 hover:bg-white/10 hover:text-white transition">
-              <span class="flex items-center gap-3"><i data-lucide="flame" class="w-4 h-4 text-amber-400"></i><span>Power 6/55</span></span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200">63.3tỷ</span>
-            </button>
-            <button data-tab="vietlott" data-vgame="max3d" class="nav-btn w-full flex items-center gap-3 px-3 py-1 rounded-lg text-[12.5px] font-medium text-slate-300 hover:bg-white/10 hover:text-white transition">
-              <i data-lucide="box" class="w-4 h-4 text-sky-400"></i>
-              <span>Max 3D / 3D Pro</span>
-            </button>
-            <button data-tab="vietlott" data-vgame="keno" class="nav-btn w-full flex items-center justify-between px-3 py-1 rounded-lg text-[12.5px] font-medium text-slate-300 hover:bg-white/10 hover:text-white transition">
-              <span class="flex items-center gap-3"><i data-lucide="zap" class="w-4 h-4 text-emerald-400"></i><span>Keno 10 phút</span></span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200">Live</span>
-            </button>
-          </div>
-        </div>
+      <div class="tai-scroll">
+        <nav id="nav" aria-label="Điều hướng chính">
+          <span class="tai-cap">XS Truyền Thống (3 Miền)</span>
+          <button type="button" data-tab="overview" data-title="Gợi ý Hôm nay" data-desc="Chấm điểm đa biến, Độ Hội Tụ, Cầu nâng cao &amp; Đề xuất hôm nay" class="nav-btn active" aria-current="page">
+            <i data-lucide="sparkles" class="tai-ico"></i>
+            <span>Gợi ý Hôm nay</span>
+          </button>
+          <button type="button" data-tab="overview" data-region="mb" data-title="Miền Bắc" data-desc="Phân tích chuyên sâu Miền Bắc (khung chuẩn 90 ngày)" class="nav-btn">
+            <i data-lucide="map-pin" class="tai-ico"></i>
+            <span>Miền Bắc</span>
+          </button>
+          <button type="button" data-tab="overview" data-region="mn" data-title="Miền Nam" data-desc="Phân tích chuyên sâu Miền Nam &amp; tương quan chéo đài (180 ngày)" class="nav-btn">
+            <i data-lucide="sun" class="tai-ico"></i>
+            <span>Miền Nam</span>
+          </button>
+          <button type="button" data-tab="overview" data-region="mt" data-title="Miền Trung" data-desc="Phân tích chuyên sâu Miền Trung &amp; lịch quay theo thứ (180 ngày)" class="nav-btn">
+            <i data-lucide="compass" class="tai-ico"></i>
+            <span>Miền Trung</span>
+          </button>
+          <button type="button" data-tab="heatmap" data-title="Bảng nhiệt 00–99" data-desc="Toàn cảnh 100 con số 00–99 theo dải màu Nóng / Lạnh" class="nav-btn">
+            <i data-lucide="grid-3x3" class="tai-ico"></i>
+            <span>Bảng nhiệt 00–99</span>
+          </button>
+          <button type="button" data-tab="multiDigit" data-title="Phân tích 3 số &amp; 4 số" data-desc="Chiến lược ghép 3 càng, 4 càng &amp; thống kê dạng Tam Hoa, Tứ Quý" class="nav-btn">
+            <i data-lucide="layers" class="tai-ico"></i>
+            <span>Phân tích 3 số &amp; 4 số</span>
+          </button>
+          <button type="button" data-tab="backtest" data-title="Kiểm chứng Backtest &amp; ROI" data-desc="Đối chiếu Walk-Forward (0% rò rỉ) &amp; giả lập Quản trị vốn P&amp;L" class="nav-btn">
+            <i data-lucide="history" class="tai-ico"></i>
+            <span>Kiểm chứng (Backtest)</span>
+          </button>
+          <button type="button" data-tab="tickets" data-title="Sổ Vé &amp; Tự Chấm KQ" data-desc="Lưu vé cá nhân, tự động dò đa nháy và tính lãi/lỗ thực tế" class="nav-btn" style="justify-content:space-between;">
+            <span style="display:flex;align-items:center;gap:0.65em;"><i data-lucide="ticket-check" class="tai-ico"></i><span>Sổ Vé &amp; Tự Chấm KQ</span></span>
+            <span id="myTicketsCountBadge" class="tai-tag tai-tag-warn" style="font-size:0.74em;padding:0.12em 0.5em;">0 vé</span>
+          </button>
 
-        <div>
-          <div class="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Hệ Thống &amp; Dữ Liệu</div>
-          <div class="space-y-1">
-            <button data-tab="history3m" class="nav-btn w-full flex items-center justify-between px-3 py-1 rounded-lg text-[12.5px] font-medium text-slate-300 hover:bg-white/10 hover:text-white transition">
-              <span class="flex items-center gap-3"><i data-lucide="table-2" class="w-4 h-4 text-emerald-400"></i><span>Kho dữ liệu 90–180d</span></span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200">290 bảng</span>
-            </button>
-            <button data-tab="sources" class="nav-btn w-full flex items-center gap-3 px-3 py-1 rounded-lg text-[12.5px] font-medium text-slate-300 hover:bg-white/10 hover:text-white transition">
-              <i data-lucide="database" class="w-4 h-4"></i>
-              <span>Nguồn dữ liệu &amp; Cron</span>
-            </button>
-          </div>
-        </div>
-      </nav>
+          <span class="tai-cap">Vietlott Điện Toán</span>
+          <button type="button" data-tab="vietlott" data-vgame="mega645" data-title="Vietlott Mega 6/45" data-desc="Phân tích bóng nóng/lạnh &amp; Bao số rút gọn (Abbreviated Wheeling)" class="nav-btn" style="justify-content:space-between;">
+            <span style="display:flex;align-items:center;gap:0.65em;"><i data-lucide="circle-dot" class="tai-ico"></i><span>Mega 6/45</span></span>
+            <span id="sideMegaJp" class="tai-tag tai-tag-danger" style="font-size:0.72em;padding:0.12em 0.48em;">6/45</span>
+          </button>
+          <button type="button" data-tab="vietlott" data-vgame="power655" data-title="Vietlott Power 6/55" data-desc="Phân tích bóng nóng/lạnh &amp; Bao số rút gọn Power 6/55" class="nav-btn" style="justify-content:space-between;">
+            <span style="display:flex;align-items:center;gap:0.65em;"><i data-lucide="flame" class="tai-ico"></i><span>Power 6/55</span></span>
+            <span id="sidePowerJp" class="tai-tag tai-tag-warn" style="font-size:0.72em;padding:0.12em 0.48em;">6/55</span>
+          </button>
+          <button type="button" data-tab="vietlott" data-vgame="max3d" data-title="Vietlott Max 3D / 3D Pro" data-desc="Thống kê bộ số Max 3D và gợi ý đảo số tối ưu" class="nav-btn">
+            <i data-lucide="box" class="tai-ico"></i>
+            <span>Max 3D / 3D Pro</span>
+          </button>
+          <button type="button" data-tab="vietlott" data-vgame="keno" data-title="Vietlott Keno 10 phút" data-desc="Thống kê nhanh Chẵn–Lẻ, Lớn–Nhỏ cho kỳ Keno" class="nav-btn" style="justify-content:space-between;">
+            <span style="display:flex;align-items:center;gap:0.65em;"><i data-lucide="zap" class="tai-ico"></i><span>Keno 10 phút</span></span>
+            <span class="tai-tag tai-tag-ok" style="font-size:0.72em;padding:0.12em 0.48em;">Live</span>
+          </button>
 
-      <div class="p-3 mx-3 mb-3 rounded-xl bg-white/5 border border-white/10">
-        <div class="flex items-center gap-2 text-xs font-semibold text-emerald-300">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span>Dữ liệu đã đồng bộ</span>
-        </div>
-        <p class="text-[11px] text-slate-300 mt-1 leading-relaxed">
-          Nguồn chính: <span class="text-white font-medium">minhngoc.net.vn</span><br />
-          Đối chiếu: <span class="text-white font-medium">xoso.com.vn &amp; xosodaiphat.com</span>
-        </p>
-        <div class="mt-2 pt-2 border-t border-white/10 text-[11px] text-slate-400">
-          Kho thật: 24/05 – 05/12/2026 (290 bảng + 60 Vietlott)
-        </div>
+          <span class="tai-cap">Hệ Thống &amp; Hướng Dẫn</span>
+          <button type="button" data-tab="history3m" data-title="Kho Dữ Liệu Thật" data-desc="Tra cứu bảng KQXS thật 90–180 ngày &amp; xuất CSV" class="nav-btn">
+            <i data-lucide="table-2" class="tai-ico"></i>
+            <span>Kho dữ liệu 90–180d</span>
+          </button>
+          <button type="button" data-tab="sources" data-title="Nguồn Dữ Liệu &amp; Bot Telegram" data-desc="Đối chiếu 3 nguồn, lịch GitHub Actions 4 khung giờ &amp; Bot Telegram" class="nav-btn">
+            <i data-lucide="database" class="tai-ico"></i>
+            <span>Nguồn &amp; Bot Telegram</span>
+          </button>
+          <button type="button" data-a="settings" class="tai-btn">
+            <i data-lucide="sliders" class="tai-ico"></i>
+            <span>Cài đặt hiển thị</span>
+          </button>
+          <a href="huong-dan.html" class="tai-btn" style="text-decoration:none;">
+            <i data-lucide="book-open" class="tai-ico"></i>
+            <span>Hướng dẫn đọc hiểu</span>
+          </a>
+        </nav>
       </div>
+
+      <footer class="tai-footer">
+        <button type="button" data-a="status" id="statusBtn" class="tai-btn tai-status-btn">
+          <span>Hệ thống</span>
+          <span class="tai-tag tai-tag-ok">Đã đồng bộ</span>
+        </button>
+        <div class="tai-row">
+          <button type="button" data-a="theme" id="themeBtn" class="tai-btn"></button>
+          <button type="button" data-a="display" id="scaleBtn" class="tai-btn"></button>
+        </div>
+      </footer>
     </aside>
 
-    <!-- Main Workspace -->
-    <div class="flex-1 lg:pl-64 flex flex-col min-w-0">
-      <!-- Top Bar -->
-      <div class="bg-white border-b border-slate-200 px-4 sm:px-6 py-3 lg:sticky lg:top-0 z-20 shadow-sm">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm">
-            <div class="flex items-center gap-1.5 text-slate-600 font-medium">
-              <i data-lucide="calendar" class="w-4 h-4 text-blue-600"></i>
-              <span id="topDateLabel">Đang đồng bộ ngày...</span>
-            </div>
-            <span class="hidden sm:inline text-slate-300">|</span>
-            <div class="flex items-center gap-1.5 text-rose-600 font-semibold bg-rose-50 px-2.5 py-1 rounded-full border border-rose-200">
-              <i data-lucide="hourglass" class="w-3.5 h-3.5"></i>
-              <span id="countdownLabel">Mở thưởng sau: <span id="countdownTimer">--:--:--</span></span>
-            </div>
-            <span class="inline-flex items-center gap-1.5 text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full text-xs font-semibold">
-              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-              Tự động gợi ý hôm nay
-            </span>
-          </div>
+    <!-- Right Main Workspace -->
+    <main id="main" class="tai-main">
+      <!-- Top Header (~62px) -->
+      <header class="tai-topbar">
+        <button type="button" data-a="menu" aria-label="Đóng mở menu" aria-controls="aside" aria-expanded="true" id="toggleMenuBtn" class="tai-btn">☰</button>
+        <div id="crumb" class="tai-crumb">
+          <span class="tai-prod-pill">Auto · v4.2</span>
+          <span>KQXS Analytics &nbsp;/&nbsp; <span id="crumbPageLabel">Gợi ý Hôm nay</span></span>
+        </div>
 
-          <div class="flex flex-wrap items-center gap-2">
-            <select id="regionSelect" class="text-xs sm:text-sm font-medium bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
-              <option value="mb">Miền Bắc (Thái Bình)</option>
-              <option value="mn">Miền Nam (Tiền Giang / KG / ĐL)</option>
-              <option value="mt">Miền Trung (Khánh Hòa / KT / Huế)</option>
-            </select>
-            <select id="stationSelect" class="text-xs sm:text-sm font-medium bg-indigo-50 border border-indigo-300 rounded-lg px-3 py-1.5 text-indigo-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-              <option value="all">Tất cả đài (Toàn miền)</option>
-            </select>
-            <select id="windowSelect" class="text-xs sm:text-sm font-medium bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
-              <option value="30">Khung 30 ngày</option>
-              <option value="60">Khung 60 ngày</option>
-              <option value="90" selected>Khung 90 ngày (Chuẩn MB)</option>
-              <option value="180">Khung 180 ngày (Chuẩn MN/MT)</option>
-              <option value="200">Trọn kho 196 ngày (24/05–05/12)</option>
-            </select>
-            <button id="recalcBtn" class="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-lg shadow-sm transition">
-              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-              <span>Quét lại</span>
-            </button>
+        <div class="tai-topbar-tools">
+          <span id="topDateLabel" class="tai-tag tai-tag-idle">Đang đồng bộ ngày...</span>
+          <span id="countdownLabel" class="tai-tag tai-tag-info">Mở thưởng sau: <b id="countdownTimer">--:--:--</b></span>
+          <select id="regionSelect" aria-label="Chọn miền">
+            <option value="mb">Miền Bắc</option>
+            <option value="mn">Miền Nam</option>
+            <option value="mt">Miền Trung</option>
+          </select>
+          <select id="stationSelect" aria-label="Chọn đài">
+            <option value="all">Tất cả đài (Toàn miền)</option>
+          </select>
+          <select id="windowSelect" aria-label="Chọn khung ngày">
+            <option value="30">30 ngày</option>
+            <option value="60">60 ngày</option>
+            <option value="90" selected>90 ngày (MB)</option>
+            <option value="180">180 ngày (MN/MT)</option>
+            <option value="200">Toàn kho</option>
+          </select>
+          <button id="recalcBtn" type="button" class="tai-btn tai-btn-primary">
+            <i data-lucide="refresh-cw" style="width:1em;height:1em;"></i>
+            <span>Quét lại</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Workspace Content -->
+      <article id="view" class="tai-view space-y-6">
+        <div class="tai-pagehead">
+          <div>
+            <h1 id="pageTitle">Gợi ý Hôm nay</h1>
+            <p id="pageDesc">Chấm điểm đa biến, Độ Hội Tụ, Cầu nâng cao &amp; Đề xuất hôm nay</p>
+          </div>
+          <div class="tai-seg" role="group" aria-label="Chuyển nhanh miền">
+            <button type="button" class="tai-btn" data-seg-region="mb" aria-pressed="true">Miền Bắc</button>
+            <button type="button" class="tai-btn" data-seg-region="mn" aria-pressed="false">Miền Nam</button>
+            <button type="button" class="tai-btn" data-seg-region="mt" aria-pressed="false">Miền Trung</button>
           </div>
         </div>
-      </div>
-
-      <!-- Page Content -->
-      <main class="p-4 sm:p-6 space-y-6 max-w-7xl w-full mx-auto">
 
         <!-- TAB 1: OVERVIEW (AUTO-OPEN TODAY'S SUGGESTIONS) -->
         <section id="tab-overview" class="tab-panel space-y-6">
@@ -1270,12 +1268,12 @@
           </div>
         </section>
 
-      </main>
-    </div>
+      </article>
+    </main>
   </div>
 
   <!-- Number Detail Modal -->
-  <div id="detailModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+  <div id="detailModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <div class="flex items-center gap-2.5">
@@ -1285,19 +1283,28 @@
             <p class="text-xs text-slate-500" id="modalRegionLabel">Miền Bắc • Khung 60 ngày</p>
           </div>
         </div>
-        <button id="closeModalBtn" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
+        <button id="closeModalBtn" class="tai-btn tai-icon-btn" aria-label="Đóng">×</button>
       </div>
       <div id="modalBody" class="py-4 space-y-3 text-sm text-slate-700"></div>
       <div class="pt-3 border-t border-slate-100 flex justify-end">
-        <button id="closeModalFooterBtn" class="px-4 py-2 bg-slate-800 text-white text-xs font-semibold rounded-lg hover:bg-slate-900">Đóng</button>
+        <button id="closeModalFooterBtn" class="tai-btn tai-btn-primary">Đóng</button>
       </div>
     </div>
   </div>
 
+  <!-- TUẤN AI UI Kit Native Modal (Settings / Zoom / System Status / Confirm) -->
+  <dialog id="taiModal" class="tai-modal">
+    <div class="tai-modal-head">
+      <h2 id="tai-modal-title"></h2>
+      <form method="dialog" class="tai-close-form">
+        <button class="tai-btn tai-icon-btn" aria-label="Đóng">×</button>
+      </form>
+    </div>
+    <div id="tai-modal-body" class="tai-modal-body"></div>
+  </dialog>
+
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50"></div>
+  <div id="toast" class="tai-toast" role="status" aria-live="polite"></div>
 
   <script>
     // Kho dữ liệu THẬT 100% trong 3 tháng gần nhất (30/08/2026 – 05/12/2026: 194 bảng kết quả từ minhngoc.net.vn & xoso.com.vn)
@@ -1929,11 +1936,13 @@
       if (pEl) pEl.value = preset.payout;
     }
 
+    let _taiToastTimer = null;
     function showToast(msg) {
       const t = document.getElementById('toast');
+      if (!t) return;
+      clearTimeout(_taiToastTimer);
       t.textContent = msg;
-      t.classList.remove('opacity-0');
-      setTimeout(() => t.classList.add('opacity-0'), 2500);
+      _taiToastTimer = setTimeout(() => { t.textContent = ''; }, 2400);
     }
 
     function isoMinusDays(isoStr, days) {
@@ -4194,6 +4203,7 @@
       if (!state.simConfig.customOdds) applySimPresetToInputs();
       renderAll();
       renderVietlott(0);
+      if (typeof syncSegRegionUI === 'function') syncSegRegionUI();
       showToast(`Đã chuyển sang ${REGION_DATA[state.region].name} — tự động áp dụng khung chuẩn ${recWin} ngày.`);
     });
 
@@ -4445,16 +4455,44 @@
       showToast(`Đã tải xuống ${rows.length} bảng kết quả CSV!`);
     });
 
-    // Sidebar tab switching
+    // Sidebar tab switching (TUẤN AI UI Kit v1.2)
+    function syncSegRegionUI() {
+      document.querySelectorAll('[data-seg-region]').forEach(btn => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.segRegion === state.region));
+      });
+    }
+
+    document.querySelectorAll('[data-seg-region]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const reg = btn.dataset.segRegion;
+        if (!reg || reg === state.region) return;
+        const regSel = document.getElementById('regionSelect');
+        if (regSel) {
+          regSel.value = reg;
+          regSel.dispatchEvent(new Event('change'));
+        }
+        syncSegRegionUI();
+      });
+    });
+
     document.querySelectorAll('.nav-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const target = btn.dataset.tab;
         document.querySelectorAll('.nav-btn').forEach(b => {
-          b.classList.remove('bg-blue-600', 'text-white', 'shadow-md');
-          b.classList.add('text-slate-300');
+          b.classList.remove('active');
+          b.removeAttribute('aria-current');
         });
-        btn.classList.add('bg-blue-600', 'text-white', 'shadow-md');
-        btn.classList.remove('text-slate-300');
+        btn.classList.add('active');
+        btn.setAttribute('aria-current', 'page');
+
+        const pageTitle = btn.dataset.title || btn.textContent.trim();
+        const pageDesc = btn.dataset.desc || '';
+        const crumbEl = document.getElementById('crumbPageLabel');
+        const titleEl = document.getElementById('pageTitle');
+        const descEl = document.getElementById('pageDesc');
+        if (crumbEl) crumbEl.textContent = pageTitle;
+        if (titleEl) titleEl.textContent = pageTitle;
+        if (descEl && pageDesc) descEl.textContent = pageDesc;
 
         if (btn.dataset.region) {
           state.region = btn.dataset.region;
@@ -4468,6 +4506,7 @@
           populateStationSelect();
           if (!state.simConfig.customOdds) applySimPresetToInputs();
           renderAll();
+          syncSegRegionUI();
         }
         if (btn.dataset.vgame) {
           state.vgame = btn.dataset.vgame;
@@ -4475,11 +4514,14 @@
         }
 
         document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-        document.getElementById(`tab-${target}`).classList.remove('hidden');
+        const panel = document.getElementById(`tab-${target}`);
+        if (panel) panel.classList.remove('hidden');
 
-        if (window.innerWidth < 1024) {
-          document.getElementById('sidebar').classList.add('hidden');
+        if (window.matchMedia('(max-width:850px)').matches && typeof window.taiSetMenu === 'function') {
+          window.taiSetMenu(false);
         }
+        const mainEl = document.getElementById('main');
+        if (mainEl) mainEl.scrollTop = 0;
       });
     });
 
@@ -4495,15 +4537,6 @@
       vSeed++;
       renderVietlott(vSeed);
       showToast('Đã tạo bộ số Vietlott mới theo bộ lọc thống kê!');
-    });
-
-    document.getElementById('mobileMenuBtn').addEventListener('click', () => {
-      const sb = document.getElementById('sidebar');
-      sb.classList.toggle('hidden');
-      sb.classList.toggle('fixed');
-      sb.classList.toggle('inset-y-0');
-      sb.classList.toggle('left-0');
-      sb.classList.toggle('w-64');
     });
 
     document.addEventListener('click', (e) => {
@@ -5469,27 +5502,29 @@
       showToast('Đã nạp 3 vé mẫu kỳ đã mở thưởng — xem kết quả tự chấm bên dưới!');
     });
 
-    document.getElementById('ticketClearAllBtn').addEventListener('click', (e) => {
-      const btn = e.currentTarget;
+    document.getElementById('ticketClearAllBtn').addEventListener('click', () => {
       if (!state.myTickets.length) {
         showToast('Sổ vé hiện đang trống.');
         return;
       }
-      if (!state.clearConfirmArmed) {
-        state.clearConfirmArmed = true;
-        btn.textContent = 'Bấm lần nữa để xóa sạch';
-        setTimeout(() => {
-          state.clearConfirmArmed = false;
-          btn.textContent = 'Xóa hết sổ';
-        }, 3500);
-        return;
+      if (typeof window.taiConfirmPop === 'function') {
+        window.taiConfirmPop(
+          'Xóa toàn bộ Sổ Vé cá nhân?',
+          `Toàn bộ ${state.myTickets.length} vé đang lưu trên trình duyệt sẽ bị xóa sạch và không thể hoàn tác.`,
+          'Xóa hết sổ',
+          () => {
+            state.myTickets = [];
+            saveMyTicketsToStorage();
+            renderMyTicketsTab();
+            showToast('Đã xóa toàn bộ vé lưu trong Sổ cá nhân.');
+          }
+        );
+      } else {
+        state.myTickets = [];
+        saveMyTicketsToStorage();
+        renderMyTicketsTab();
+        showToast('Đã xóa toàn bộ vé lưu trong Sổ cá nhân.');
       }
-      state.myTickets = [];
-      state.clearConfirmArmed = false;
-      btn.textContent = 'Xóa hết sổ';
-      saveMyTicketsToStorage();
-      renderMyTicketsTab();
-      showToast('Đã xóa toàn bộ vé lưu trong Sổ cá nhân.');
     });
 
     document.getElementById('tkListContainer').addEventListener('click', (e) => {
@@ -5572,6 +5607,200 @@
       });
     }
 
+    // ==================== TUẤN AI UI KIT v1.2 SHELL CONTROLLER ====================
+    (function initTuanUiShell() {
+      const $id = id => document.getElementById(id);
+      const escHtml = v => String(v == null ? '' : v).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+      const clampVal = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+      const lsGet = k => { try { return localStorage.getItem('tuan.' + k); } catch { return null; } };
+      const lsSave = (k, v) => { try { localStorage.setItem('tuan.' + k, v); } catch {} };
+
+      const qs = new URLSearchParams(location.search);
+      let taiZoom = clampVal(Math.round((Number(qs.get('zoom') || lsGet('zoom')) || 100) / 5) * 5, 80, 150);
+      let taiLight = qs.has('theme') ? qs.get('theme') === 'light' : lsGet('theme') === 'light';
+      let wasNarrow = null;
+      let pendingConfirmFn = null;
+
+      const moonIcon = '<svg class="tai-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3A9 9 0 1 0 21 12Q11 14 12 3Z"/></svg>';
+      const screenIcon = '<svg class="tai-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4H20V16H4ZM7 21H17M12 16V21"/></svg>';
+      const isNarrowScreen = () => window.matchMedia('(max-width:850px)').matches;
+
+      function syncChartTheme() {
+        if (typeof Chart === 'undefined') return;
+        Chart.defaults.color = taiLight ? '#475569' : '#a8b9d0';
+        Chart.defaults.borderColor = taiLight ? '#e2e8f0' : '#2b405c';
+        if (typeof renderCharts === 'function') {
+          try { renderCharts(); } catch {}
+        }
+        if (typeof renderRoiSimulator === 'function') {
+          try { renderRoiSimulator(); } catch {}
+        }
+        if (typeof renderVietlott === 'function') {
+          try { renderVietlott(0); } catch {}
+        }
+      }
+
+      function taiSetMenu(open, focus = false) {
+        const shell = $id('shell');
+        const mainEl = $id('main');
+        const toggleBtn = $id('toggleMenuBtn');
+        const closeBtn = $id('closemenu');
+        if (!shell) return;
+        shell.classList.toggle('closed', !open);
+        if (toggleBtn) toggleBtn.setAttribute('aria-expanded', String(open));
+        const overlay = shell.classList.contains('compact');
+        if (mainEl) mainEl.inert = overlay && open;
+        if (focus) {
+          if (open) {
+            const activeNav = document.querySelector('#nav .nav-btn.active');
+            (activeNav || closeBtn)?.focus();
+          } else {
+            toggleBtn?.focus();
+          }
+        }
+      }
+      window.taiSetMenu = taiSetMenu;
+
+      function taiDisplay() {
+        document.documentElement.classList.toggle('light', taiLight);
+        document.documentElement.style.setProperty('--tai-scale', (taiZoom / 100).toFixed(2));
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) metaTheme.setAttribute('content', taiLight ? '#00708c' : '#080f1e');
+        const themeBtn = $id('themeBtn');
+        const scaleBtn = $id('scaleBtn');
+        if (themeBtn) themeBtn.innerHTML = moonIcon + '<span>' + (taiLight ? 'Chế độ tối' : 'Chế độ sáng') + '</span>';
+        if (scaleBtn) {
+          scaleBtn.innerHTML = screenIcon + '<span>' + taiZoom + '%</span>';
+          scaleBtn.title = 'Hiển thị và thu phóng';
+        }
+        const narrowNow = isNarrowScreen();
+        const shell = $id('shell');
+        if (shell) {
+          shell.classList.toggle('compact', narrowNow);
+          if (narrowNow !== wasNarrow) taiSetMenu(!narrowNow);
+          else taiSetMenu(!shell.classList.contains('closed'));
+        }
+        wasNarrow = narrowNow;
+      }
+
+      function taiPop(title, bodyHtml) {
+        const dlg = $id('taiModal');
+        if (!dlg) return;
+        $id('tai-modal-title').textContent = title;
+        $id('tai-modal-body').innerHTML = bodyHtml;
+        if (!dlg.open) dlg.showModal();
+      }
+
+      function taiConfirmPop(title, message, confirmLabel, onConfirm, danger = true) {
+        pendingConfirmFn = onConfirm;
+        taiPop(
+          title,
+          '<p>' + escHtml(message) + '</p>' +
+          '<div class="tai-modal-actions">' +
+          '<button type="button" class="tai-btn" data-a="tai-cancel">Hủy</button>' +
+          '<button type="button" class="tai-btn ' + (danger ? 'tai-btn-danger-solid' : 'tai-btn-primary') + '" data-a="tai-confirm">' + escHtml(confirmLabel) + '</button>' +
+          '</div>'
+        );
+      }
+      window.taiConfirmPop = taiConfirmPop;
+
+      function openZoomModal() {
+        taiPop(
+          'Hiển thị & Thu phóng',
+          '<p>Thu phóng áp dụng theo tỷ lệ chữ cục bộ trên bảng điều khiển TUẤN AI (80–150%, bước 5%).</p>' +
+          '<div class="tai-row">' +
+          '<button type="button" class="tai-btn" data-a="tai-minus"' + (taiZoom <= 80 ? ' disabled' : '') + '>−</button>' +
+          '<b>' + taiZoom + '%</b>' +
+          '<button type="button" class="tai-btn" data-a="tai-plus"' + (taiZoom >= 150 ? ' disabled' : '') + '>+</button>' +
+          '<button type="button" class="tai-btn" data-a="tai-reset-zoom">Về 100%</button>' +
+          '</div>'
+        );
+      }
+
+      const dlg = $id('taiModal');
+      if (dlg) dlg.addEventListener('close', () => { pendingConfirmFn = null; });
+
+      document.addEventListener('click', (e) => {
+        const el = e.target.closest('[data-a]');
+        if (!el || el.disabled) return;
+        const act = el.dataset.a;
+        switch (act) {
+          case 'menu':
+            taiSetMenu($id('shell').classList.contains('closed'), true);
+            break;
+          case 'theme':
+            if (dlg && dlg.open) dlg.close();
+            taiLight = !taiLight;
+            lsSave('theme', taiLight ? 'light' : 'dark');
+            taiDisplay();
+            syncChartTheme();
+            break;
+          case 'display':
+            openZoomModal();
+            break;
+          case 'tai-minus':
+          case 'tai-plus':
+          case 'tai-reset-zoom':
+            taiZoom = act === 'tai-reset-zoom' ? 100 : clampVal(taiZoom + (act === 'tai-plus' ? 5 : -5), 80, 150);
+            lsSave('zoom', String(taiZoom));
+            taiDisplay();
+            openZoomModal();
+            break;
+          case 'settings':
+            taiPop(
+              'Cài đặt hiển thị',
+              '<p>Tùy chỉnh giao diện Tối / Sáng và kích thước hiển thị (lưu tự động trên trình duyệt).</p>' +
+              '<div class="tai-row">' +
+              '<button type="button" class="tai-btn" data-a="theme">' + moonIcon + '<span>' + (taiLight ? 'Chuyển sang Chế độ tối' : 'Chuyển sang Chế độ sáng') + '</span></button>' +
+              '<button type="button" class="tai-btn" data-a="display">' + screenIcon + '<span>Thu phóng (' + taiZoom + '%)</span></button>' +
+              '</div>'
+            );
+            break;
+          case 'status': {
+            const mbCnt = (RAW_DRAWS_3M.mb || []).length;
+            const mnCnt = (RAW_DRAWS_3M.mn || []).length;
+            const mtCnt = (RAW_DRAWS_3M.mt || []).length;
+            const totalTbl = mbCnt + mnCnt + mtCnt;
+            taiPop(
+              'Trạng thái hệ thống',
+              '<div class="tai-item"><b>Dữ liệu 3 Miền</b><span class="tai-tag tai-tag-ok">' + totalTbl + ' bảng thật</span></div>' +
+              '<div class="tai-item"><b>Miền Bắc / Nam / Trung</b><span class="tai-tag tai-tag-info">' + mbCnt + ' / ' + mnCnt + ' / ' + mtCnt + '</span></div>' +
+              '<div class="tai-item"><b>Nguồn đối chiếu</b><span class="tai-tag tai-tag-ok">Minh Ngọc · Xoso · Đại Phát</span></div>' +
+              '<div class="tai-item"><b>Bot Telegram</b><span class="tai-tag tai-tag-ok">4 khung giờ tự động</span></div>' +
+              '<div class="tai-item"><b>Giao diện</b><span class="tai-tag tai-tag-idle">TUẤN AI UI Kit v1.2 • App v4.2</span></div>'
+            );
+            break;
+          }
+          case 'tai-cancel':
+            if (dlg) dlg.close();
+            break;
+          case 'tai-confirm': {
+            const fn = pendingConfirmFn;
+            if (dlg) dlg.close();
+            if (fn) fn();
+            break;
+          }
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          const dm = $id('detailModal');
+          if (dm && !dm.classList.contains('hidden')) { closeNumberModal(); return; }
+          if (!(dlg && dlg.open) && isNarrowScreen() && !$id('shell').classList.contains('closed')) {
+            taiSetMenu(false, true);
+          }
+        }
+      });
+
+      window.addEventListener('resize', taiDisplay);
+      taiDisplay();
+      if (typeof Chart !== 'undefined') {
+        Chart.defaults.color = taiLight ? '#475569' : '#a8b9d0';
+        Chart.defaults.borderColor = taiLight ? '#e2e8f0' : '#2b405c';
+      }
+    })();
+
     // Khởi chạy tự động ngay khi mở ứng dụng
     hydrateVietlottDerivedFields();
     loadMyTicketsFromStorage();
@@ -5582,6 +5811,7 @@
     updateRealTimeCountdown();
     renderAll();
     renderVietlott(0);
+    if (typeof syncSegRegionUI === 'function') syncSegRegionUI();
     lucide.createIcons();
     (async function autoFetchGitHubJson() {
       try {

@@ -3,761 +3,519 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TUẤN AI — Hướng Dẫn Đọc Hiểu & Vận Hành Tool KQXS (v4.2)</title>
+  <title>TUẤN AI — Hướng Dẫn Đọc Hiểu &amp; Vận Hành Tool KQXS (v4.2)</title>
   <link rel="icon" type="image/png" href="assets/tuan-ai-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="ui.css" />
+  <link rel="stylesheet" href="tuan-kqxs.css" />
   <style>
-    :root {
-      --navy: #0f1e36;
-      --navy-2: #162b4d;
-      --blue: #2563eb;
-      --cyan: #0ea5e9;
-      --emerald: #059669;
-      --amber: #d97706;
-      --rose: #e11d48;
-      --indigo: #4f46e5;
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --text: #1e293b;
-      --muted: #64748b;
-      --border: #e2e8f0;
+    .tai-guide-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1em; }
+    .tai-guide-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1em; }
+    .tai-guide-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.85em; }
+    .tai-guide-box {
+      background: var(--field);
+      border: 1px solid var(--edge);
+      border-radius: 0.85em;
+      padding: 1em 1.1em;
+      font-size: 0.94em;
     }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin: 0;
-      font-family: 'Segoe UI', Inter, system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.65;
-    }
-    .layout {
-      display: flex;
-      min-height: 100vh;
-    }
-    /* Sidebar */
-    aside {
-      width: 280px;
-      background: linear-gradient(180deg, var(--navy) 0%, var(--navy-2) 100%);
-      color: #e2e8f0;
-      position: fixed;
-      inset: 0 auto 0 0;
-      padding: 20px 14px;
-      overflow-y: auto;
-      z-index: 30;
-      box-shadow: 4px 0 20px rgba(15, 23, 42, 0.15);
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 6px 8px 16px;
-      border-bottom: 1px solid rgba(255,255,255,0.12);
-      margin-bottom: 14px;
-    }
-    .brand img {
-      width: 42px;
-      height: 42px;
-      border-radius: 10px;
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      object-fit: cover;
-    }
-    .brand-title { font-weight: 800; font-size: 16px; color: #fff; letter-spacing: 0.4px; }
-    .brand-sub { font-size: 11px; color: #7dd3fc; }
-    .search-box {
-      width: 100%;
-      padding: 9px 12px;
-      border-radius: 10px;
-      border: 1px solid rgba(255,255,255,0.18);
-      background: rgba(255,255,255,0.08);
-      color: #fff;
-      font-size: 13px;
-      outline: none;
-      margin-bottom: 14px;
-    }
-    .search-box::placeholder { color: #94a3b8; }
-    .search-box:focus { border-color: #38bdf8; background: rgba(255,255,255,0.14); }
-    .nav-group {
-      font-size: 10px;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      color: #7dd3fc;
-      font-weight: 700;
-      padding: 10px 10px 4px;
-    }
-    .nav-link {
-      display: block;
-      padding: 7px 10px;
-      border-radius: 8px;
-      color: #cbd5e1;
-      text-decoration: none;
-      font-size: 13px;
-      font-weight: 500;
-      transition: 0.15s;
-    }
-    .nav-link:hover, .nav-link.active {
-      background: rgba(37, 99, 235, 0.45);
-      color: #fff;
-    }
-    .open-app-btn {
-      display: block;
-      margin-top: 16px;
-      text-align: center;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #0ea5e9, #2563eb);
-      color: #fff;
-      font-weight: 700;
-      font-size: 13px;
-      text-decoration: none;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
-    }
-
-    /* Main content */
-    main {
-      margin-left: 280px;
-      flex: 1;
-      padding: 28px 32px 64px;
-      max-width: 1120px;
-    }
-    .hero {
-      background: linear-gradient(135deg, #0f1e36 0%, #1d4ed8 60%, #0ea5e9 100%);
-      color: #fff;
-      border-radius: 18px;
-      padding: 26px 28px;
-      box-shadow: 0 10px 28px rgba(29, 78, 216, 0.2);
-      margin-bottom: 24px;
-    }
-    .hero-badge {
-      display: inline-block;
-      background: rgba(255,255,255,0.16);
-      border: 1px solid rgba(255,255,255,0.25);
-      padding: 4px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      margin-bottom: 10px;
-    }
-    .hero h1 { margin: 0 0 8px; font-size: 24px; font-weight: 800; }
-    .hero p { margin: 0; font-size: 14px; color: #dbeafe; }
-
-    section.card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 22px 24px;
-      margin-bottom: 20px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-    }
-    section.card h2 {
-      margin: 0 0 6px;
-      font-size: 19px;
-      color: var(--navy);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .sec-lead {
-      margin: 0 0 16px;
-      font-size: 13.5px;
-      color: var(--muted);
-    }
-    h3 {
-      margin: 18px 0 8px;
-      font-size: 15px;
-      color: #0f172a;
-    }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-    .box {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 16px;
-      font-size: 13.5px;
-    }
-    .box-title {
-      font-weight: 700;
-      font-size: 14px;
-      color: var(--navy);
-      margin-bottom: 6px;
+    .tai-guide-box-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
-    }
-    .pill {
-      display: inline-block;
-      padding: 2px 9px;
-      border-radius: 999px;
-      font-size: 11px;
+      gap: 0.5em;
       font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 0.45em;
+      flex-wrap: wrap;
     }
-    .pill-green { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
-    .pill-amber { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
-    .pill-rose { background: #fff1f2; color: #be123c; border: 1px solid #fecdd3; }
-    .pill-blue { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
-    .pill-purple { background: #f5f3ff; color: #6d28d9; border: 1px solid #ddd6fe; }
-
-    table {
+    .tai-guide-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 13px;
-      margin: 10px 0 4px;
+      font-size: 0.92em;
+      margin-top: 0.5em;
     }
-    th, td {
+    .tai-guide-table th, .tai-guide-table td {
       text-align: left;
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
+      padding: 0.72em 0.85em;
+      border-bottom: 1px solid var(--edge);
       vertical-align: top;
     }
-    th {
-      background: #f8fafc;
-      font-size: 11.5px;
+    .tai-guide-table th {
+      background: var(--field);
+      color: var(--muted);
+      font-size: 0.84em;
       text-transform: uppercase;
-      letter-spacing: 0.4px;
-      color: #475569;
+      letter-spacing: 0.04em;
     }
-    code {
-      background: #f1f5f9;
-      padding: 2px 6px;
-      border-radius: 6px;
+    .tai-guide-callout {
+      border-left: 4px solid var(--info);
+      background: var(--info-bg);
+      padding: 0.85em 1.05em;
+      border-radius: 0 0.75em 0.75em 0;
+      margin: 0.85em 0;
+      color: var(--ink);
+    }
+    .tai-guide-callout.good { border-left-color: var(--ok); background: var(--ok-bg); }
+    .tai-guide-callout.warn { border-left-color: var(--warn); background: var(--warn-bg); }
+    .tai-guide-formula {
+      background: var(--field);
+      border: 1px solid var(--edge);
+      color: var(--hint);
+      padding: 0.75em 1em;
+      border-radius: 0.65em;
       font-family: Consolas, monospace;
-      font-size: 12.5px;
-      color: #0f172a;
-    }
-    .callout {
-      border-left: 4px solid var(--blue);
-      background: #eff6ff;
-      padding: 12px 16px;
-      border-radius: 0 10px 10px 0;
-      font-size: 13.5px;
-      margin: 12px 0;
-    }
-    .callout.warn {
-      border-left-color: var(--amber);
-      background: #fffbeb;
-    }
-    .callout.good {
-      border-left-color: var(--emerald);
-      background: #ecfdf5;
-    }
-    ul { margin: 6px 0 10px; padding-left: 20px; font-size: 13.5px; }
-    li { margin-bottom: 5px; }
-    .formula {
-      background: #0f172a;
-      color: #e2e8f0;
-      padding: 11px 14px;
-      border-radius: 10px;
-      font-family: Consolas, monospace;
-      font-size: 12.5px;
+      font-size: 0.88em;
       overflow-x: auto;
-      margin: 8px 0;
+      margin: 0.75em 0;
     }
-    .mobile-bar {
-      display: none;
-      background: var(--navy);
-      color: #fff;
-      padding: 12px 16px;
-      align-items: center;
-      justify-content: space-between;
-      position: sticky;
-      top: 0;
-      z-index: 40;
+    .tai-guide-code {
+      background: var(--field);
+      border: 1px solid var(--edge);
+      padding: 0.1em 0.4em;
+      border-radius: 0.35em;
+      font-family: Consolas, monospace;
+      font-size: 0.88em;
+      color: var(--ink);
     }
-    .hidden-by-search { display: none !important; }
-    @media (max-width: 960px) {
-      aside { transform: translateX(-100%); transition: transform 0.2s; }
-      aside.open { transform: translateX(0); }
-      main { margin-left: 0; padding: 18px 16px 48px; }
-      .mobile-bar { display: flex; }
-      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    .tai-guide-ul { margin: 0.4em 0 0.6em; padding-left: 1.35em; }
+    .tai-guide-ul li { margin-bottom: 0.35em; }
+    .tai-guide-hidden { display: none !important; }
+    @container (max-width: 740px) {
+      .tai-guide-grid-2, .tai-guide-grid-3, .tai-guide-grid-4 { grid-template-columns: 1fr; }
     }
   </style>
 </head>
-<body>
-  <div class="mobile-bar">
-    <div style="display:flex;align-items:center;gap:10px;font-weight:800;">
-      <img src="assets/tuan-ai-icon.png" alt="Tuấn AI" style="width:30px;height:30px;border-radius:8px;" />
-      <span>TUẤN AI • HƯỚNG DẪN SỬ DỤNG</span>
-    </div>
-    <button onclick="document.getElementById('sidebar').classList.toggle('open')" style="background:rgba(255,255,255,0.14);color:#fff;border:0;padding:6px 12px;border-radius:8px;font-weight:700;cursor:pointer;">Menu</button>
-  </div>
-
-  <div class="layout">
-    <aside id="sidebar">
-      <div class="brand">
-        <img src="assets/tuan-ai-icon.png" alt="Tuấn AI" />
-        <div>
-          <div class="brand-title">TUẤN AI</div>
-          <div class="brand-sub">Cẩm nang đọc hiểu Tool KQXS</div>
+<body class="tai-body">
+  <div id="shell" class="tai-shell">
+    <!-- Left Navigation Sidebar -->
+    <aside id="aside" class="tai-aside">
+      <header class="tai-sidehead">
+        <div id="logo" class="tai-logo" aria-hidden="true">
+          <svg aria-hidden="true" viewBox="0 0 50 50">
+            <defs>
+              <linearGradient id="tuan-logo-grad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#1689e8"/>
+                <stop offset="1" stop-color="#16e7eb"/>
+              </linearGradient>
+            </defs>
+            <g stroke="url(#tuan-logo-grad)" stroke-width="2.5" fill="none">
+              <path d="M24 5H10C-2 5 0 21 10 20Q17 20 25 12T41 5C52 5 49 19 41 19Q31 19 31 29V40C31 49 19 49 19 40V22M10 12L19 16M41 12H32L25 20M19 30L25 37M31 27V34"/>
+            </g>
+            <g fill="#24dce5">
+              <circle cx="24" cy="5" r="3"/><circle cx="10" cy="12" r="3"/><circle cx="41" cy="12" r="3"/><circle cx="25" cy="37" r="3"/>
+            </g>
+          </svg>
         </div>
+        <div class="tai-brand">
+          <strong class="tai-brand-name">TUẤN AI</strong>
+          <div id="product" class="tai-product">
+            <span class="tai-prod-dot"></span>
+            <span>KQXS Analytics</span>
+          </div>
+        </div>
+        <button type="button" id="closemenu" class="tai-btn tai-closemenu" aria-label="Đóng menu" data-a="menu">×</button>
+      </header>
+
+      <div class="tai-scroll">
+        <div style="margin-bottom:0.65em;">
+          <input id="guideSearch" type="text" placeholder="Tìm nhanh: Z-Score, Hội tụ, Wheeling..." aria-label="Tìm nhanh nội dung hướng dẫn" />
+        </div>
+        <nav id="nav" aria-label="Mục lục hướng dẫn">
+          <span class="tai-cap">Tổng quan &amp; Menu</span>
+          <a class="nav-btn active" href="#sec-menu" aria-current="page">1. Sơ đồ Menu trên App</a>
+          <a class="nav-btn" href="#sec-hero">2. Banner &amp; Độ Hội Tụ</a>
+
+          <span class="tai-cap">Lõi Phân Tích v4.0</span>
+          <a class="nav-btn" href="#sec-advanced">3. Tín Hiệu Cầu Nâng Cao</a>
+          <a class="nav-btn" href="#sec-filter">4. Bộ Lọc Chỉnh Tay</a>
+          <a class="nav-btn" href="#sec-scoring">5. Bảng Điểm &amp; 4 Trọng Số</a>
+          <a class="nav-btn" href="#sec-extra-modes">6. ĐĐ, Số Đá, Xiên, Bao Đảo</a>
+
+          <span class="tai-cap">Các Tab Chuyên Sâu</span>
+          <a class="nav-btn" href="#sec-heatmap">7. Bản Đồ Nhiệt &amp; 3–4 Số</a>
+          <a class="nav-btn" href="#sec-backtest">8. Backtest &amp; Quản Lý Vốn</a>
+          <a class="nav-btn" href="#sec-tickets">9. Sổ Vé Cá Nhân</a>
+          <a class="nav-btn" href="#sec-vietlott">10. Vietlott &amp; Bao Rút Gọn</a>
+
+          <span class="tai-cap">Vận Hành Thực Chiến</span>
+          <a class="nav-btn" href="#sec-telegram">11. Luồng Telegram 4 Khung Giờ</a>
+        </nav>
       </div>
 
-      <input id="guideSearch" class="search-box" type="text" placeholder="Tìm nhanh: Z-Score, Hội tụ, Wheeling..." />
-
-      <div class="nav-group">Tổng quan &amp; Menu</div>
-      <a class="nav-link" href="#sec-menu">1. Sơ đồ Menu trên App</a>
-      <a class="nav-link" href="#sec-hero">2. Banner &amp; Độ Hội Tụ (No-Bet)</a>
-
-      <div class="nav-group">Lõi Phân Tích v4.0</div>
-      <a class="nav-link" href="#sec-advanced">3. Tín Hiệu Cầu Nâng Cao &amp; Chéo Đài</a>
-      <a class="nav-link" href="#sec-filter">4. Bộ Lọc Chỉnh Tay</a>
-      <a class="nav-link" href="#sec-scoring">5. Bảng Xếp Hạng &amp; 4 Trọng Số</a>
-      <a class="nav-link" href="#sec-extra-modes">6. Đầu-Đuôi, Số Đá, Xiên, Bao Đảo</a>
-
-      <div class="nav-group">Các Tab Chuyên Sâu</div>
-      <a class="nav-link" href="#sec-heatmap">7. Bản Đồ Nhiệt &amp; 3-4 Số Đặc Biệt</a>
-      <a class="nav-link" href="#sec-backtest">8. Backtest &amp; Quản Lý Vốn (ROI)</a>
-      <a class="nav-link" href="#sec-tickets">9. Sổ Vé Cá Nhân (My Tickets)</a>
-      <a class="nav-link" href="#sec-vietlott">10. Vietlott &amp; Bao Rút Gọn (Wheeling)</a>
-
-      <div class="nav-group">Vận Hành Thực Chiến</div>
-      <a class="nav-link" href="#sec-telegram">11. Luồng Telegram 4 Khung Giờ v4.2</a>
-
-      <a class="open-app-btn" href="index.html">Mở Tool Tuấn AI KQXS &rarr;</a>
+      <footer class="tai-footer">
+        <a href="index.html" class="tai-btn tai-btn-primary" style="width:100%;margin-bottom:0.45em;text-decoration:none;min-height:2.65em;">
+          <span>&larr; Quay lại App KQXS</span>
+        </a>
+        <div class="tai-row">
+          <button type="button" data-a="theme" id="themeBtn" class="tai-btn"></button>
+          <button type="button" data-a="display" id="scaleBtn" class="tai-btn"></button>
+        </div>
+      </footer>
     </aside>
 
-    <main>
-      <div class="hero">
-        <div class="hero-badge">TUẤN AI • TÀI LIỆU HƯỚNG DẪN ĐỌC HIỂU CHI TIẾT</div>
-        <h1>Giải Mã Toàn Bộ Giao Diện, Chỉ Số Điểm &amp; Cơ Chế Thuật Toán (v4.0 – v4.2)</h1>
-        <p>Tài liệu đóng gói giúp anh đọc hiểu từng menu, từng con số điểm, bộ lọc cầu nâng cao, quản lý vốn và cách vận hành hằng ngày trên Web App (<code>index.html</code>) cũng như Bot Telegram.</p>
-      </div>
+    <!-- Main Content -->
+    <main id="main" class="tai-main">
+      <header class="tai-topbar">
+        <button type="button" data-a="menu" aria-label="Đóng mở menu" aria-controls="aside" aria-expanded="true" id="toggleMenuBtn" class="tai-btn">☰</button>
+        <div id="crumb" class="tai-crumb">
+          <span class="tai-prod-pill">Cẩm nang v4.2</span>
+          <span>KQXS Analytics &nbsp;/&nbsp; Hướng dẫn đọc hiểu</span>
+        </div>
+        <div class="tai-topbar-tools">
+          <a href="index.html" class="tai-btn tai-btn-primary" style="text-decoration:none;">Mở Tool KQXS &rarr;</a>
+        </div>
+      </header>
 
-      <!-- SECTION 1: MENU -->
-      <section class="card searchable" id="sec-menu">
-        <h2>1. Sơ Đồ Các Menu Bên Trái (Sidebar)</h2>
-        <p class="sec-lead">Thanh menu chia thành 3 nhóm rõ ràng: Xổ số Truyền thống (3 Miền), Vietlott, và Hệ thống dữ liệu.</p>
-        <table>
-          <thead>
-            <tr>
-              <th style="width:24%;">Tên Menu</th>
-              <th style="width:22%;">Nhóm</th>
-              <th>Chức năng chính &amp; Khi nào cần bấm</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><b>Gợi ý Hôm nay</b></td>
-              <td>XS Truyền Thống</td>
-              <td>Màn hình tổng hợp chính: xem Độ Hội Tụ, Top 2/3/4 số, Tín hiệu cầu nâng cao, Bộ lọc tay, Bảng điểm và 4 thanh trượt trọng số.</td>
-            </tr>
-            <tr>
-              <td><b>Miền Bắc / Miền Nam / Miền Trung</b></td>
-              <td>XS Truyền Thống</td>
-              <td>Chuyển đổi nhanh giữa 3 miền. Miền Bắc dùng khung <b>90 ngày</b>; Miền Nam &amp; Miền Trung dùng khung <b>180 ngày</b> (có thể lọc riêng từng đài khi vào từng miền).</td>
-            </tr>
-            <tr>
-              <td><b>Bản đồ nhiệt 00–99</b></td>
-              <td>XS Truyền Thống</td>
-              <td>Nhìn toàn cảnh 100 con số từ <code>00</code> đến <code>99</code> bằng màu sắc nóng/lạnh để biết vùng số nào đang tập trung điểm cao.</td>
-            </tr>
-            <tr>
-              <td><b>3 Số &amp; 4 Số</b></td>
-              <td>XS Truyền Thống</td>
-              <td>Xem chiến lược ghép 3 càng / 4 càng và thống kê 4 dạng đặc biệt hiếm gặp: <b>Tam Hoa</b>, <b>Tứ Quý</b>, <b>Số Gánh</b>, <b>Đối Xứng</b>.</td>
-            </tr>
-            <tr>
-              <td><b>Kiểm chứng Backtest</b></td>
-              <td>XS Truyền Thống</td>
-              <td>Kiểm tra lại xem trong quá khứ thuật toán đoán trúng bao nhiêu %, kèm <b>Bảng giả lập Vốn &amp; Lãi/Lỗ (ROI)</b> để chọn chiến lược tốt nhất.</td>
-            </tr>
-            <tr>
-              <td><b>Sổ Vé Cá Nhân</b></td>
-              <td>XS Truyền Thống</td>
-              <td>Nơi anh ghi lại các vé/số đã chọn chơi; hệ thống tự động dò với KQXS thật, đếm đủ 2–3 nháy và tính lãi/lỗ ròng.</td>
-            </tr>
-            <tr>
-              <td><b>Mega 6/45 • Power 6/55 • Max 3D • Keno</b></td>
-              <td>Vietlott</td>
-              <td>Phân tích bóng nóng/lạnh, chỉ số tổng &amp; AC, và đặc biệt là <b>Hệ thống Bao Số Rút Gọn (Abbreviated Wheeling)</b> cho 6/45 &amp; 6/55.</td>
-            </tr>
-            <tr>
-              <td><b>Kho dữ liệu (90d–180d)</b></td>
-              <td>Hệ Thống</td>
-              <td>Tra cứu bảng KQXS thật từng ngày, tìm theo tên đài, số ĐB hoặc xuất toàn bộ ra file Excel/CSV.</td>
-            </tr>
-            <tr>
-              <td><b>Nguồn &amp; Bot Telegram</b></td>
-              <td>Hệ Thống</td>
-              <td>Xem trạng thái đối chiếu 3 nguồn (Minh Ngọc, Xoso, Đại Phát), nạp file JSON thủ công hoặc xem cấu hình Bot Telegram.</td>
-            </tr>
-          </tbody>
-        </table>
-      </section>
-
-      <!-- SECTION 2: HERO & CONFIDENCE -->
-      <section class="card searchable" id="sec-hero">
-        <h2>2. Banner Chính &amp; Chỉ Số "Độ Hội Tụ Kỳ Quay" (No-Bet Filter)</h2>
-        <p class="sec-lead">Ngay khi mở Tab <b>Gợi ý Hôm nay</b>, anh sẽ nhìn vào huy hiệu Độ Hội Tụ và 3 thẻ Top 2 Số / 3 Số / 4 Số trước tiên.</p>
-
-        <div class="grid-3">
-          <div class="box">
-            <div class="box-title">Độ Hội Tụ 80–96đ <span class="pill pill-green">TÍN HIỆU MẠNH</span></div>
-            Nhóm số top đầu tách tốp rất rõ so với mặt bằng chung (Z-Score cao, có lô rơi hoặc đầu/đuôi câm rõ rệt). <b>Đủ điều kiện vào kèo tự tin.</b>
+      <article id="view" class="tai-view">
+        <div class="tai-pagehead">
+          <div>
+            <h1>Hướng Dẫn Đọc Hiểu &amp; Vận Hành Tool KQXS</h1>
+            <p>Giải mã toàn bộ menu, chỉ số điểm, Tín hiệu cầu nâng cao v4.0, Quản trị vốn &amp; Bot Telegram 4 khung giờ.</p>
           </div>
-          <div class="box">
-            <div class="box-title">Độ Hội Tụ 74–79đ <span class="pill pill-blue">ĐỦ CHUẨN</span></div>
-            Có tín hiệu phân hóa khá tốt. Phù hợp đánh đều tay (Flat) hoặc chọn lọc lại qua Bộ lọc tay / Cặp lộn.
-          </div>
-          <div class="box">
-            <div class="box-title">Độ Hội Tụ &lt; 74đ <span class="pill pill-rose">NHIỄU CAO (NÊN BỎ)</span></div>
-            Các con số có điểm xêm xêm nhau, dữ liệu nhiễu. Thuật toán khuyên <b>nghỉ kỳ này</b> để bảo toàn vốn, tránh đánh dàn trải.
-          </div>
+          <span class="tai-tag tai-tag-ok">Đồng bộ UI Kit v1.2</span>
         </div>
 
-        <div class="formula">Công thức Độ Hội Tụ (38–96đ) = 0.46×TB_Top6 + 1.25×(TB_Top3 - Trung_Vị) + 2.6×Z_Max + 1.4×Số_Lô_Rơi + Thưởng_Câm</div>
-
-        <h3>Ý nghĩa các chỉ số &amp; nút bấm ở phần đầu:</h3>
-        <ul>
-          <li><b>Top 2 Số (00–99) — <code>Bao lô: 23.8%</code>:</b> Hiển thị các số 2D điểm cao nhất. Con số % là xác suất lý thuyết của <b>1 con lô</b> về ít nhất 1 nháy trong 1 kỳ (MB có 27 giải &rarr; <code>1 - 0.99^27 = 23.77%</code>; MN/MT có 18 giải &rarr; <code>~16.5%</code>).</li>
-          <li><b>Top 3 Số / 3 Càng — <code>2.27%</code> &amp; Top 4 Số / 4 Càng — <code>0.20%</code>:</b> Dàn số ghép hàng trăm (càng 3) và hàng nghìn (càng 4) tương ứng với xác suất toán học 1 số 3D/4D trúng trong kỳ.</li>
-          <li><b>Lưu vào Sổ Vé / Sao chép dàn số:</b> Bấm 1 chạm để lưu nhanh Top số vào Tab <i>Sổ Vé Cá Nhân</i> hoặc copy gửi qua ghi chú.</li>
-          <li><b>4 thẻ KPI phía dưới:</b>
-            <ul>
-              <li><i>Số kỳ đã phân tích:</i> Tổng số ngày/kỳ trong cửa sổ (VD: 90 ngày MB, 180 ngày MN/MT).</li>
-              <li><i>Top 1 Điểm cao nhất:</i> Con số dẫn đầu bảng + số lần đã về trong khung thời gian đó.</li>
-              <li><i>Số đang Gan kỷ lục:</i> Con số lặn lâu nhất chưa về &mdash; dùng để <b>tránh bẫy Lô Gan</b> (những số gan quá sâu thường khó dự đoán điểm rơi).</li>
-              <li><i>Backtest 30 ngày (Top 10):</i> Tỉ lệ % số ngày có ít nhất 1 con trong Top 10 nổ + trung bình mấy nháy/kỳ.</li>
-            </ul>
-          </li>
-        </ul>
-      </section>
-
-      <!-- SECTION 3: ADVANCED SIGNALS -->
-      <section class="card searchable" id="sec-advanced">
-        <h2>3. Tín Hiệu Cầu Nâng Cao &amp; Tương Quan Chéo Đài (v4.0)</h2>
-        <p class="sec-lead">Đây là 4 ô phân tích chuyên sâu giúp phát hiện các biến động cấu trúc từ kỳ quay gần nhất mà nhìn bảng thường rất khó thấy.</p>
-
-        <div class="grid-2">
-          <div class="box">
-            <div class="box-title">Ô 1: Đầu Câm &amp; Đuôi Câm Bật Lại <span class="pill pill-amber">+4.5đ / tín hiệu</span></div>
-            <p><b>Định nghĩa:</b> Quét toàn bộ 2 số cuối của kỳ quay vừa rồi. Nếu chữ số hàng chục nào (0–9) không xuất hiện lần nào gọi là <b>Đầu câm</b>; chữ số hàng đơn vị nào không xuất hiện gọi là <b>Đuôi câm</b>.</p>
-            <p><b>Cơ chế hoạt động:</b></p>
-            <ul>
-              <li>Hệ thống tự đo trong 90–180 ngày qua: mỗi khi có Đầu/Đuôi câm thì kỳ kế tiếp nó bật lại bao nhiêu % (<code>headReboundPct</code> / <code>tailReboundPct</code>, thường ~72–85%).</li>
-              <li>Số 2D nào có đầu thuộc Đầu câm hoặc đuôi thuộc Đuôi câm sẽ được cộng thêm <b>+4.5 điểm</b> (tối đa +9đ nếu dính cả đầu lẫn đuôi câm) vào điểm Nhịp Nóng.</li>
-            </ul>
+        <!-- SECTION 1 -->
+        <section class="tai-card searchable" id="sec-menu">
+          <div class="tai-card-head">
+            <h2>1. Sơ Đồ Các Menu Bên Trái (Sidebar)</h2>
+            <span class="tai-tag tai-tag-info">Điều hướng</span>
           </div>
-
-          <div class="box">
-            <div class="box-title">Ô 2: Cầu Cặp Lộn Đối Xứng (AB – BA) <span class="pill pill-blue">+7.5đ</span></div>
-            <p><b>Định nghĩa:</b> Cặp đảo ngược của 1 số, ví dụ <code>37</code> và <code>73</code> (không tính kép <code>00, 11...</code>).</p>
-            <p><b>Cơ chế hoạt động:</b></p>
-            <ul>
-              <li>Nếu kỳ vừa rồi số đảo <code>BA</code> vừa về <b>Giải Đặc Biệt</b>, hoặc về từ <b>2 nháy trở lên</b>, thì kỳ sau số đối xứng <code>AB</code> có xu hướng trả lễ rất mạnh.</li>
-              <li>Tool tự động cộng <b>+7.5 điểm</b> cho <code>AB</code> và gắn nhãn <code>Cầu lộn BA</code> ngay trong bảng xếp hạng.</li>
-            </ul>
+          <p>Thanh menu chia làm 3 nhóm: Xổ số Truyền thống (3 Miền), Vietlott Điện toán và Hệ thống &amp; Hướng dẫn.</p>
+          <div style="overflow-x:auto;">
+            <table class="tai-guide-table">
+              <thead>
+                <tr>
+                  <th style="width:24%;">Tên Menu</th>
+                  <th style="width:22%;">Nhóm</th>
+                  <th>Chức năng chính &amp; Khi nào cần bấm</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><b>Gợi ý Hôm nay</b></td><td>XS Truyền Thống</td><td>Màn hình tổng hợp chính: xem Độ Hội Tụ, Top 2/3/4 số, Tín hiệu cầu nâng cao, Bộ lọc tay, Bảng điểm và 4 thanh trượt trọng số.</td></tr>
+                <tr><td><b>Miền Bắc / Nam / Trung</b></td><td>XS Truyền Thống</td><td>Chuyển nhanh giữa 3 miền. Miền Bắc dùng khung <b>90 ngày</b>; Miền Nam &amp; Trung dùng khung <b>180 ngày</b> (lọc riêng từng đài ở thanh trên cùng).</td></tr>
+                <tr><td><b>Bảng nhiệt 00–99</b></td><td>XS Truyền Thống</td><td>Nhìn toàn cảnh 100 con số từ <code class="tai-guide-code">00–99</code> bằng màu sắc nóng/lạnh.</td></tr>
+                <tr><td><b>Phân tích 3 số &amp; 4 số</b></td><td>XS Truyền Thống</td><td>Chiến lược ghép 3 càng / 4 càng và thống kê 4 dạng đặc biệt: <b>Tam Hoa</b>, <b>Tứ Quý</b>, <b>Số Gánh</b>, <b>Đối Xứng</b>.</td></tr>
+                <tr><td><b>Kiểm chứng (Backtest)</b></td><td>XS Truyền Thống</td><td>Kiểm tra lại hiệu suất dự đoán trong quá khứ (Walk-Forward) và giả lập Vốn / Lãi-Lỗ (ROI).</td></tr>
+                <tr><td><b>Sổ Vé &amp; Tự Chấm KQ</b></td><td>XS Truyền Thống</td><td>Lưu các vé đã chọn; máy tự động dò KQXS thật, đếm đủ 2–3 nháy và tính lãi/lỗ ròng.</td></tr>
+                <tr><td><b>Mega 6/45 • Power 6/55 • Max 3D • Keno</b></td><td>Vietlott</td><td>Phân tích bóng nóng/lạnh, chỉ số AC và <b>Hệ thống Bao Số Rút Gọn (Wheeling)</b>.</td></tr>
+                <tr><td><b>Kho dữ liệu 90–180d</b></td><td>Hệ Thống</td><td>Tra cứu bảng KQXS thật từng ngày, tìm theo đài/số ĐB hoặc xuất file CSV.</td></tr>
+                <tr><td><b>Nguồn &amp; Bot Telegram</b></td><td>Hệ Thống</td><td>Xem trạng thái đối chiếu 3 nguồn (Minh Ngọc, Xoso, Đại Phát) và xem trước bản tin Telegram.</td></tr>
+              </tbody>
+            </table>
           </div>
+        </section>
 
-          <div class="box">
-            <div class="box-title">Ô 3: Chu Kỳ Tổng ĐB (Modulo 10) <span class="pill pill-purple">+3.5đ ĐĐ</span></div>
-            <p><b>Định nghĩa:</b> Lấy 2 số cuối Giải Đặc Biệt cộng lại và chia lấy dư cho 10. Ví dụ ĐB ra <code>92737</code> &rarr; 2 số cuối <code>37</code> &rarr; Tổng = <code>(3 + 7) mod 10 = 0</code>.</p>
-            <p><b>Cơ chế hoạt động:</b></p>
-            <ul>
-              <li><b>Tổng ĐB Nóng:</b> Top 2 tổng xuất hiện dày nhất trong khung dữ liệu.</li>
-              <li><b>Tổng ĐB Đang Chờ (Due):</b> Top 2 tổng đã lâu nhất chưa về lại ĐB.</li>
-              <li>Những số 2D có tổng rơi vào nhóm Nóng hoặc Đang Chờ được cộng thêm <b>+3.5 điểm</b> vào <b>Điểm Đầu–Đuôi (<code>ddScore</code>)</b>.</li>
-            </ul>
+        <!-- SECTION 2 -->
+        <section class="tai-card searchable" id="sec-hero">
+          <div class="tai-card-head">
+            <h2>2. Banner Chính &amp; Chỉ Số "Độ Hội Tụ Kỳ Quay" (No-Bet Filter)</h2>
+            <span class="tai-tag tai-tag-ok">Bộ lọc vào kèo</span>
           </div>
-
-          <div class="box">
-            <div class="box-title">Ô 4: Ma Trận Tương Quan Chéo 2 Đài <span class="pill pill-green">MN &amp; MT</span></div>
-            <p><b>Định nghĩa:</b> Chỉ kích hoạt ở Miền Nam &amp; Miền Trung (những ngày có 2–4 đài quay cùng giờ).</p>
-            <p><b>Cơ chế hoạt động:</b></p>
-            <ul>
-              <li>Quét cặp số <code>(A ở Đài 1 × B ở Đài 2)</code> có tần suất <b>cùng nổ trong 1 ngày quay</b> vượt trội so với xác suất ngẫu nhiên (chỉ số <b>Lift &gt; 1.0</b>).</li>
-              <li>Rất hữu ích khi anh đánh <b>Đá Xiên 2 đài</b> cùng ngày thay vì đánh lẻ từng đài.</li>
-            </ul>
+          <p>Độ Hội Tụ (38–96 điểm) đo xem nhóm số dẫn đầu có tách tốp rõ rệt so với mặt bằng chung hay đang bị nhiễu đều nhau.</p>
+          <div class="tai-guide-grid-3">
+            <div class="tai-guide-box">
+              <div class="tai-guide-box-head"><span>80–96 điểm</span><span class="tai-tag tai-tag-ok">Tín hiệu mạnh</span></div>
+              Nhóm số top đầu tách tốp rõ (Z-Score cao, có lô rơi hoặc đầu/đuôi câm rõ rệt). Đủ điều kiện vào kèo tự tin.
+            </div>
+            <div class="tai-guide-box">
+              <div class="tai-guide-box-head"><span>74–79 điểm</span><span class="tai-tag tai-tag-info">Đủ chuẩn</span></div>
+              Có tín hiệu phân hóa khá tốt. Phù hợp đi tiền đều tay (Flat) hoặc lọc thêm qua Bộ lọc tay / Cặp lộn.
+            </div>
+            <div class="tai-guide-box">
+              <div class="tai-guide-box-head"><span>Dưới 74 điểm</span><span class="tai-tag tai-tag-danger">Nhiễu cao (Nên bỏ)</span></div>
+              Điểm các số xêm xêm nhau, dữ liệu nhiễu. Thuật toán khuyên <b>nghỉ kỳ này</b> để bảo toàn vốn.
+            </div>
           </div>
-        </div>
-      </section>
-
-      <!-- SECTION 4: FILTER -->
-      <section class="card searchable" id="sec-filter">
-        <h2>4. Bộ Lọc Chỉnh Tay (XS Truyền Thống)</h2>
-        <p class="sec-lead">Dùng khi anh muốn kết hợp số liệu của máy với "cảm giác số" hoặc loại bỏ những con số mình không thích. Mọi bảng điểm &amp; Top đề xuất sẽ cập nhật ngay lập tức.</p>
-        <div class="grid-3">
-          <div class="box">
-            <div class="box-title">Khóa số ưu tiên / Loại số</div>
-            <ul>
-              <li><b>Khóa số ưu tiên:</b> Nhập VD <code>14, 65</code> &rarr; Đẩy các số này lên ưu tiên hiển thị trong dàn.</li>
-              <li><b>Loại số không đánh:</b> Nhập VD <code>00, 13, 49</code> &rarr; Gạch bỏ hẳn khỏi dàn đề xuất.</li>
-            </ul>
-          </div>
-          <div class="box">
-            <div class="box-title">Lọc theo Đầu / Đuôi (0–9)</div>
-            Chọn nhanh chỉ xem các số <b>Đầu X</b> (hàng chục) hoặc <b>Đuôi Y</b> (hàng đơn vị) — rất tiện khi anh đang kết 1 đầu/đuôi câm cụ thể.
-          </div>
-          <div class="box">
-            <div class="box-title">2 Nút Gạt Quan Trọng</div>
-            <ul>
-              <li><b>Ẩn lô gan sâu:</b> Tự động loại các số đang gan <code>&ge; max(12 kỳ, 2 &times; TB)</code> để tránh ôm lô gan.</li>
-              <li><b>Cộng điểm Câm &amp; Cặp lộn:</b> Bật mặc định để cộng thưởng cầu nâng cao; tắt nếu chỉ muốn xem điểm thuần thống kê.</li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <!-- SECTION 5: SCORING -->
-      <section class="card searchable" id="sec-scoring">
-        <h2>5. Giải Mã Bảng Xếp Hạng &amp; 4 Thanh Trượt Trọng Số</h2>
-        <p class="sec-lead">Mỗi con số từ <code>00–99</code> được chấm trên thang điểm tối đa <b>97 điểm</b> từ 4 trụ cột toán học độc lập:</p>
-
-        <div class="grid-2">
-          <div class="box">
-            <div class="box-title">1. Tần suất dài hạn (Mặc định 30%) — <code>Z-Score</code></div>
-            Đo bằng độ lệch chuẩn <b>Z-Score</b> so với mức trung bình kỳ vọng (<code>&mu; = Tổng_số_giải / 100</code>).
-            <ul>
-              <li><code>Z &gt; 0</code> (VD <code>+1.85</code>): Số đang về nhiều hơn trung bình &rarr; điểm cao.</li>
-              <li><code>Z &lt; 0</code> (VD <code>-1.20</code>): Số về ít hơn bình thường.</li>
-            </ul>
-          </div>
-          <div class="box">
-            <div class="box-title">2. Chu kỳ Gan / Hồi quy (Mặc định 25%)</div>
-            So sánh <b>Số kỳ chưa về (Gan)</b> với <b>Chu kỳ trung bình (TB)</b> của chính con số đó:
-            <ul>
-              <li>Khi <code>Gan &approx; 0.8–1.2 &times; TB</code>: Đúng điểm rơi chu kỳ hồi quy &rarr; điểm rất cao (tối đa 95).</li>
-              <li>Khi <code>Gan &gt; 2.0 &times; TB</code>: Rơi vào vùng Gan sâu &rarr; bị hạ điểm xuống <b>25đ</b> để tránh bẫy.</li>
-            </ul>
-          </div>
-          <div class="box">
-            <div class="box-title">3. Bạc nhớ ĐB &amp; Markov (Mặc định 25%)</div>
-            Kết hợp 2 lớp xác suất có điều kiện:
-            <ul>
-              <li><b>Bạc nhớ theo Giải ĐB (45%):</b> Khi ĐB kỳ trước ra đuôi <code>X</code>, lịch sử kỳ sau các số nào hay về theo?</li>
-              <li><b>Markov bậc 1 (55%):</b> Dựa trên toàn bộ dàn số kỳ vừa rồi để tính xác suất chuyển tiếp (có làm mịn Laplace tránh nhiễu mẫu nhỏ).</li>
-            </ul>
-          </div>
-          <div class="box">
-            <div class="box-title">4. Nhịp nóng 14 ngày &amp; Lô rơi (Mặc định 20%)</div>
-            Dùng hàm suy giảm mũ (EWMA — ngày càng gần trọng số càng cao) cộng thưởng:
-            <ul>
-              <li><code>Rơi từ ĐB</code>: <b>+14đ</b> (số đuôi ĐB kỳ trước).</li>
-              <li><code>Rơi &ge; 2 nháy</code>: <b>+12đ</b> (kỳ trước nổ từ 2 nháy trở lên).</li>
-              <li><code>Đà rơi 1 kỳ</code>: <b>+6đ</b> (khi tỷ lệ lặp toàn miền &ge; 20%).</li>
-              <li><code>Cầu lộn</code> (<b>+7.5đ</b>) &amp; <code>Đầu/Đuôi câm</code> (<b>+4.5đ</b>).</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="callout good">
-          <b>Nút "Auto-Tune ROI":</b> Thay vì tự đoán nên kéo 4 thanh trượt bao nhiêu %, khi bấm <b>Auto-Tune ROI</b> máy sẽ tự thử nghiệm 6 bộ trọng số kinh điển trên dữ liệu quá khứ (Walk-Forward) của đúng đài anh đang xem và tự động khóa vào bộ có tỷ lệ nổ &amp; ROI cao nhất!
-        </div>
-      </section>
-
-      <!-- SECTION 6: EXTRA MODES -->
-      <section class="card searchable" id="sec-extra-modes">
-        <h2>6. Đầu–Đuôi, Số Đá, Đá Xiên &amp; Bao Đảo 3–4 Số</h2>
-        <div class="grid-2">
-          <div class="box">
-            <div class="box-title">Đầu – Đuôi (G8/G7 &amp; ĐB)</div>
-            Chỉ xét 2 số ở vị trí đặc biệt: <b>Giải ĐB</b> và <b>Giải 8</b> (MN/MT) hoặc <b>Giải 7</b> (MB). Điểm <code>ddScore</code> được tính riêng (58% từ lịch sử trúng Đầu–Đuôi + 42% từ điểm tổng + 3.5đ nếu trúng Tổng ĐB nóng/chờ).
-          </div>
-          <div class="box">
-            <div class="box-title">Số Đá 1 đài &amp; Đá Xiên 2 đài (Pair Lift)</div>
-            Không ghép bừa 2 số điểm cao, mà tính chỉ số <b>Pair Lift</b>:
-            <div class="formula">Lift(A, B) = P(A và B cùng về) / (P(A) &times; P(B))</div>
-            <code>Lift &gt; 1.0</code> nghĩa là 2 số này thực sự có "duyên" đi chung với nhau trong cùng 1 kỳ (hoặc chéo 2 đài cùng ngày).
-          </div>
-          <div class="box" style="grid-column: 1 / -1;">
-            <div class="box-title">Bao Đảo 3 Số &amp; 4 Số (Và ô thử nhập 3–4 số)</div>
-            Ví dụ bộ <code>1, 2, 3</code> đảo <b>6 vòng</b> (<code>123, 132, 213, 231, 312, 321</code>) &mdash; ra bất kỳ hoán vị nào cũng trúng. Nếu có số trùng nhau (VD <code>112</code>) thì chỉ còn <b>3 vòng</b>. Anh có thể gõ thử 3–4 chữ số vào ô <i>Thử nhập 3-4 số</i> để máy tính ngay số vòng đảo &amp; xác suất trúng lý thuyết.
-          </div>
-        </div>
-      </section>
-
-      <!-- SECTION 7: HEATMAP & SPECIAL -->
-      <section class="card searchable" id="sec-heatmap">
-        <h2>7. Tab Bản Đồ Nhiệt (00–99) &amp; Tab 3 Số / 4 Số Đặc Biệt</h2>
-        <ul>
-          <li><b>Bản đồ nhiệt 00–99:</b> Hiển thị 100 ô số theo dải màu: <span class="pill pill-blue">Xanh nhạt = Lạnh / Gan</span>, <span class="pill pill-amber">Vàng = Trung bình</span>, <span class="pill pill-rose">Đỏ = Điểm cao / Nóng</span>. Bấm vào bất kỳ ô nào sẽ bật bảng phân tích chi tiết riêng của con số đó kèm bộ 3 số / 4 số gợi ý đi theo.</li>
-          <li><b>Tab 3 Số &amp; 4 Số:</b>
-            <ul>
-              <li><b>Chiến lược ghép 3 Càng / 4 Càng:</b> Lấy Top chữ số hàng trăm (càng 3) &amp; hàng nghìn (càng 4) xuất hiện nhiều nhất ghép vào đầu Top 2D.</li>
-              <li><b>4 Dạng Đặc Biệt:</b> Lọc nhật ký lịch sử các giải có cấu trúc hiếm để theo dõi chu kỳ xuất hiện:
-                <b>Tam Hoa</b> (3 số cuối giống nhau <code>AAA</code>, vd <code>777</code>),
-                <b>Tứ Quý</b> (4 số giống nhau <code>AAAA</code>),
-                <b>Số Gánh</b> (<code>ABA</code> hoặc <code>ABBA</code>, vd <code>353</code>),
-                <b>Đối Xứng 4 số</b> (<code>ABBA</code>, vd <code>4884</code>).
-              </li>
-            </ul>
-          </li>
-        </ul>
-      </section>
-
-      <!-- SECTION 8: BACKTEST & ROI -->
-      <section class="card searchable" id="sec-backtest">
-        <h2>8. Tab Kiểm Chứng Backtest &amp; Quản Lý Vốn (ROI / P&amp;L)</h2>
-        <p class="sec-lead">Đây là công cụ kiểm tra "nói có sách, mách có chứng" xem phương pháp này nếu đánh thật trong quá khứ thì lời hay lỗ.</p>
-
-        <div class="callout">
-          <b>Nguyên tắc Walk-Forward (0% rò rỉ tương lai):</b> Để kiểm chứng ngày <code>T</code>, máy chỉ được phép nhìn dữ liệu từ ngày <code>T-1</code> trở về trước để chốt dàn dự đoán, rồi mới đem so với kết quả thật của ngày <code>T</code>.
-        </div>
-
-        <h3>Giải thích các thông số trong Bảng Giả Lập Quản Lý Vốn:</h3>
-        <table>
-          <thead>
-            <tr>
-              <th style="width:28%;">Thông số</th>
-              <th>Ý nghĩa thực tế</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><b>Chiến lược Kèo</b></td>
-              <td>Chọn 1 trong 7 kèo: Song Thủ (Top 2), Tam Thủ (Top 3), Lục Thủ (Top 6), Đầu–Đuôi (Top 4), Số Đá, Đá Xiên, Bao Lô 3 Càng.</td>
-            </tr>
-            <tr>
-              <td><b>Cách đi tiền</b></td>
-              <td><b>Đều tay (1x):</b> Ngày nào cũng đánh mức vốn bằng nhau (an toàn nhất). <b>Gấp thếp trần 3 bậc (1x &rarr; 1.5x &rarr; 2x):</b> Nếu thua tăng nhẹ tối đa 3 nhịp rồi tự quay về 1x để tránh cháy tài khoản.</td>
-            </tr>
-            <tr>
-              <td><b>Vốn / Thưởng (nghìn đ)</b></td>
-              <td>Mặc định theo thực tế từng miền (VD MB: vốn <code>23k</code>/điểm, thưởng <code>80k</code>/nháy; MN/MT: vốn <code>18k</code>, thưởng <code>75k</code>). Anh có thể tự sửa theo chỗ ghi của mình.</td>
-            </tr>
-            <tr>
-              <td><b>Bộ lọc Bỏ Kỳ (No-Bet)</b></td>
-              <td>Thử chọn <code>Hội tụ &ge; 76đ</code> hoặc <code>&ge; 80đ</code> để thấy rõ: khi bỏ các ngày nhiễu, đường cong lợi nhuận (Equity Curve) cải thiện như thế nào!</td>
-            </tr>
-            <tr>
-              <td><b>Chốt lời (Take-Profit) / Cắt lỗ (Stop-Loss)</b></td>
-              <td>Nhập ngưỡng lời tối đa muốn dừng hoặc ngưỡng lỗ tối đa chịu được (nghìn đ). Chạm ngưỡng là hệ thống giả lập dừng chu kỳ để khóa thành quả / bảo toàn vốn.</td>
-            </tr>
-            <tr>
-              <td><b>Max Drawdown</b></td>
-              <td>Mức tụt giảm vốn sâu nhất từ đỉnh xuống đáy trong chuỗi ngày kiểm chứng &mdash; chỉ số quan trọng nhất để biết cần chuẩn bị bao nhiêu vốn dự phòng.</td>
-            </tr>
-          </tbody>
-        </table>
-      </section>
-
-      <!-- SECTION 9: MY TICKETS -->
-      <section class="card searchable" id="sec-tickets">
-        <h2>9. Tab Sổ Vé Cá Nhân &amp; Tự Động Dò Kết Quả (My Tickets)</h2>
-        <ul>
-          <li>Lưu trực tiếp trên trình duyệt điện thoại/máy tính (<code>localStorage</code>), không gửi dữ liệu cá nhân lên mạng.</li>
-          <li>Anh có thể bấm <b>+ Lưu dàn gợi ý kỳ mới</b> hoặc tự nhập ngày, đài, kiểu chơi (Bao lô, ĐĐ, Đá, 3 Càng, Vietlott 6 bóng) và hệ số vốn (<code>x1, x2, x5, x10</code>).</li>
-          <li>Khi KQXS ngày đó có trong kho dữ liệu, hệ thống tự động đối chiếu, <b>đếm đủ 2–3 nháy</b>, báo Trúng/Trượt và cộng dồn Lãi/Lỗ ròng ở 4 thẻ KPI.</li>
-          <li>Hỗ trợ <b>Sao lưu JSON / Khôi phục JSON</b> để chuyển dữ liệu sổ vé giữa điện thoại và máy tính.</li>
-        </ul>
-      </section>
-
-      <!-- SECTION 10: VIETLOTT & WHEELING -->
-      <section class="card searchable" id="sec-vietlott">
-        <h2>10. Tab Vietlott &amp; Hệ Thống Bao Số Rút Gọn (Abbreviated Wheeling)</h2>
-        <p class="sec-lead">Thay vì mua vé Bao đầy đủ cực kỳ đắt đỏ, thuật toán Wheeling nén dàn bóng yêu thích thành số lượng vé đơn tối thiểu nhưng vẫn bảo chứng tỷ lệ trúng giải.</p>
-
-        <table>
-          <thead>
-            <tr>
-              <th>Công thức chọn</th>
-              <th>Số vé đơn</th>
-              <th>Tiền vé rút gọn</th>
-              <th>So với Bao đầy đủ</th>
-              <th>Mức tiết kiệm</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><b>Bao 8 bóng</b></td>
-              <td>4 vé đơn</td>
-              <td><b>40.000 đ</b></td>
-              <td>28 vé (280.000 đ)</td>
-              <td><span class="pill pill-green">Tiết kiệm 85.7%</span></td>
-            </tr>
-            <tr>
-              <td><b>Bao 9 bóng</b></td>
-              <td>7 vé đơn</td>
-              <td><b>70.000 đ</b></td>
-              <td>84 vé (840.000 đ)</td>
-              <td><span class="pill pill-green">Tiết kiệm 91.7%</span></td>
-            </tr>
-            <tr>
-              <td><b>Bao 10 bóng</b></td>
-              <td>10 vé đơn</td>
-              <td><b>100.000 đ</b></td>
-              <td>210 vé (2.100.000 đ)</td>
-              <td><span class="pill pill-green">Tiết kiệm 95.2%</span></td>
-            </tr>
-            <tr>
-              <td><b>Bao 12 bóng</b></td>
-              <td>14 vé đơn</td>
-              <td><b>140.000 đ</b></td>
-              <td>924 vé (9.240.000 đ)</td>
-              <td><span class="pill pill-green">Tiết kiệm 98.5%</span></td>
-            </tr>
-          </tbody>
-        </table>
-
-        <div class="box" style="margin-top:12px;">
-          <div class="box-title">Cách đọc "Bảng Kiểm Định Bảo Chứng Tổ Hợp" (hộp màu đen bên phải)</div>
-          <p>Máy chạy duyệt vét cạn <b>100% các tổ hợp có thể xảy ra</b> khi kết quả Vietlott có 4, 5 hoặc 6 bóng nằm trong dàn bóng anh đã chọn, và báo rõ:</p>
-          <ul>
-            <li><i>Nếu trúng 4 bóng trong dàn:</i> Xác suất có ít nhất 1 vé đơn trúng &ge; 3 số là bao nhiêu %.</li>
-            <li><i>Nếu trúng 5 hoặc 6 bóng trong dàn:</i> Xác suất bắt được giải Nhì (4 số), giải Nhất (5 số) hoặc Jackpot (6 số) là bao nhiêu %.</li>
+          <div class="tai-guide-formula">Độ Hội Tụ = 0.46×TB_Top6 + 1.25×(TB_Top3 - Trung_Vị) + 2.6×Z_Max + 1.4×Số_Lô_Rơi + Thưởng_Câm</div>
+          <ul class="tai-guide-ul">
+            <li><b>Top 2 Số (<code class="tai-guide-code">Bao lô: 23.8%</code>):</b> Xác suất lý thuyết của 1 con lô về ít nhất 1 nháy trong 1 kỳ (MB 27 giải &rarr; 23.8%; MN/MT 18 giải &rarr; 16.6%).</li>
+            <li><b>4 thẻ KPI:</b> <i>Số kỳ đã phân tích</i>, <i>Top 1 Điểm cao nhất</i>, <i>Số đang Gan kỷ lục</i> (cảnh báo tránh ôm lô gan sâu) và <i>Backtest 30 ngày</i>.</li>
           </ul>
-          <p>Ngoài ra bên dưới còn thống kê <b>Chỉ số AC</b> (độ phức tạp hiệu số giữa các bóng &mdash; chuẩn đẹp thường từ 7–10) và tỷ lệ <b>Chẵn–Lẻ</b> (<code>3C-3L</code>, <code>4C-2L</code>...).</p>
-        </div>
-      </section>
+        </section>
 
-      <!-- SECTION 11: TELEGRAM WORKFLOW v4.2 -->
-      <section class="card searchable" id="sec-telegram">
-        <h2>11. Quy Trình Tự Động 4 Khung Giờ &amp; Bot Telegram (v4.2)</h2>
-        <p class="sec-lead">Hệ thống chạy hoàn toàn miễn phí trên GitHub Actions (<code>tuanmkt-auto/kqxs-auto-bot</code>), máy tính tắt vẫn chạy đều mỗi ngày:</p>
+        <!-- SECTION 3 -->
+        <section class="tai-card searchable" id="sec-advanced">
+          <div class="tai-card-head">
+            <h2>3. Tín Hiệu Cầu Nâng Cao &amp; Tương Quan Chéo Đài (v4.0)</h2>
+            <span class="tai-tag tai-tag-warn">Cầu cấu trúc</span>
+          </div>
+          <div class="tai-guide-grid-2">
+            <div class="tai-guide-box">
+              <div class="tai-guide-box-head"><span>1. Đầu Câm &amp; Đuôi Câm Bật Lại</span><span class="tai-tag tai-tag-warn">+4.5đ / tín hiệu</span></div>
+              <p>Quét kỳ quay vừa rồi: chữ số hàng chục (0–9) không về lần nào là <b>Đầu câm</b>, hàng đơn vị không về là <b>Đuôi câm</b>. Số nào chạm đầu/đuôi câm được cộng <b>+4.5 điểm</b> (tối đa +9đ).</p>
+            </div>
+            <div class="tai-guide-box">
+              <div class="tai-guide-box-head"><span>2. Cầu Cặp Lộn Đối Xứng (AB–BA)</span><span class="tai-tag tai-tag-info">+7.5đ</span></div>
+              <p>Nếu kỳ vừa rồi số đảo <code class="tai-guide-code">BA</code> về Giải Đặc Biệt hoặc nổ &ge; 2 nháy, kỳ sau số đối xứng <code class="tai-guide-code">AB</code> được cộng <b>+7.5 điểm</b> và gắn nhãn <code class="tai-guide-code">Cầu lộn BA</code>.</p>
+            </div>
+            <div class="tai-guide-box">
+              <div class="tai-guide-box-head"><span>3. Chu Kỳ Tổng ĐB (Modulo 10)</span><span class="tai-tag tai-tag-info">+3.5đ ĐĐ</span></div>
+              <p>Lấy 2 số cuối ĐB cộng lại chia dư 10 (VD <code class="tai-guide-code">37</code> &rarr; Tổng <code class="tai-guide-code">0</code>). Số trùng Tổng ĐB Nóng hoặc Đang Chờ (Due) được cộng <b>+3.5đ</b> vào điểm Đầu–Đuôi.</p>
+            </div>
+            <div class="tai-guide-box">
+              <div class="tai-guide-box-head"><span>4. Ma Trận Tương Quan Chéo 2 Đài</span><span class="tai-tag tai-tag-ok">MN &amp; MT</span></div>
+              <p>Quét các cặp số <code class="tai-guide-code">(Đài 1 × Đài 2)</code> hay cùng nổ trong 1 ngày với chỉ số <b>Lift &gt; 1.0</b> để phục vụ đánh <b>Đá Xiên 2 đài</b>.</p>
+            </div>
+          </div>
+        </section>
 
-        <div class="grid-4">
-          <div class="box">
-            <div class="box-title">~06:45 Sáng <span class="pill pill-amber">Nhận định</span></div>
-            Lọc đúng các đài quay hôm nay (theo thứ 2–CN) + Vietlott tối nay, gửi dàn số từng đài và <b>khóa Snapshot sáng</b>.
+        <!-- SECTION 4 -->
+        <section class="tai-card searchable" id="sec-filter">
+          <div class="tai-card-head">
+            <h2>4. Bộ Lọc Chỉnh Tay (XS Truyền Thống)</h2>
+            <span class="tai-tag tai-tag-idle">Tùy biến dàn</span>
           </div>
-          <div class="box">
-            <div class="box-title">16:35 &rarr; 16:40 <span class="pill pill-blue">Miền Nam</span></div>
-            Smart Polling đợi đủ 100% đài MN vừa xổ &rarr; chấm đối soát từng đài với Snapshot sáng &rarr; gửi tỉ lệ % trúng.
+          <div class="tai-guide-grid-3">
+            <div class="tai-guide-box">
+              <div class="tai-guide-box-head"><span>Khóa / Loại số</span></div>
+              Nhập các số kết vào ô <b>Khóa số ưu tiên</b> để đẩy lên đầu; nhập số không thích vào ô <b>Loại số không đánh</b> để gạch bỏ ngay lập tức.
+            </div>
+            <div class="tai-guide-box">
+              <div class="tai-guide-box-head"><span>Lọc Đầu / Đuôi (0–9)</span></div>
+              Lọc nhanh dàn số theo đúng hàng chục (Đầu) hoặc hàng đơn vị (Đuôi) khi anh đang kết 1 đầu/đuôi câm.
+            </div>
+            <div class="tai-guide-box">
+              <div class="tai-guide-box-head"><span>Ẩn lô gan sâu &amp; Cộng cầu</span></div>
+              Tích <b>Ẩn lô gan sâu</b> để loại các số gan <code class="tai-guide-code">&ge; max(12 kỳ, 2×TB)</code>; bật <b>Cộng điểm Câm &amp; Cặp lộn</b> để ưu tiên cầu cấu trúc.
+            </div>
           </div>
-          <div class="box">
-            <div class="box-title">17:35 &rarr; 17:40 <span class="pill pill-blue">Miền Trung</span></div>
-            Smart Polling đợi đủ 100% đài MT vừa xổ &rarr; chấm đối soát từng đài &rarr; gửi kết quả &amp; % tích lũy 30 ngày.
-          </div>
-          <div class="box">
-            <div class="box-title">18:30 &rarr; 18:35 <span class="pill pill-purple">MB &amp; Vietlott</span></div>
-            Đợi đủ MB + Mega 6/45 hoặc Power 6/55 &rarr; đối soát Bao Lô, ĐĐ, 3C, Đá và 4 vé Vietlott rút gọn.
-          </div>
-        </div>
+        </section>
 
-        <div class="callout warn" style="margin-top:14px;">
-          <b>Quy trình khuyến nghị để đọc nhanh trong 1 phút mỗi ngày:</b><br />
-          1. <b>Sáng sớm</b> xem tin Telegram &rarr; Chỉ để ý những đài có dấu <b>✅ VÀO KÈO (&ge; 74–80đ)</b>; đài nào báo <b>⚠️ NHIỄU CAO</b> thì bỏ qua.<br />
-          2. Muốn kiểm tra sâu hơn hoặc tự lọc Đầu/Đuôi, bấm vào Web App (<code>https://tuanmkt-auto.github.io/kqxs-auto-bot/</code>) để xem Ma trận 2 đài, Bản đồ nhiệt và bấm <b>Auto-Tune ROI</b>.<br />
-          3. <b>Sau giờ quay</b> xem báo cáo đối soát Telegram để theo dõi đài nào đang bắt cầu chuẩn (Tỉ lệ tích lũy 30 ngày cao) và đài nào nên tạm né.
-        </div>
-      </section>
+        <!-- SECTION 5 -->
+        <section class="tai-card searchable" id="sec-scoring">
+          <div class="tai-card-head">
+            <h2>5. Bảng Xếp Hạng &amp; 4 Thanh Trượt Trọng Số</h2>
+            <span class="tai-tag tai-tag-info">Thang 97đ</span>
+          </div>
+          <div class="tai-guide-grid-2">
+            <div class="tai-guide-box">
+              <div class="tai-guide-box-head"><span>1. Tần suất dài hạn (30%) — Z-Score</span></div>
+              Đo độ lệch chuẩn <code class="tai-guide-code">Z-Score</code> so với mức trung bình kỳ vọng. <code class="tai-guide-code">Z &gt; 0</code> là số đang về nhiều hơn bình thường.
+            </div>
+            <div class="tai-guide-box">
+              <div class="tai-guide-box-head"><span>2. Chu kỳ Gan / Hồi quy (25%)</span></div>
+              <code class="tai-guide-code">Gan ≈ 0.8–1.2 × TB</code> đạt điểm rơi hồi quy cao nhất; vượt quá <code class="tai-guide-code">2 × TB</code> bị hạ điểm xuống <b>25đ</b> để tránh bẫy gan sâu.
+            </div>
+            <div class="tai-guide-box">
+              <div class="tai-guide-box-head"><span>3. Bạc nhớ ĐB &amp; Markov (25%)</span></div>
+              Kết hợp 45% bạc nhớ theo đuôi ĐB kỳ trước + 55% xác suất chuyển tiếp chuỗi <b>Markov bậc 1</b>.
+            </div>
+            <div class="tai-guide-box">
+              <div class="tai-guide-box-head"><span>4. Nhịp nóng 14 ngày &amp; Lô rơi (20%)</span></div>
+              Tính trọng số mũ EWMA 14 ngày gần nhất + thưởng <b>Rơi từ ĐB (+14đ)</b>, <b>Rơi &ge;2 nháy (+12đ)</b>, <b>Đà rơi 1 kỳ (+6đ)</b>.
+            </div>
+          </div>
+          <div class="tai-guide-callout good">
+            <b>Nút Auto-Tune ROI:</b> Tự động thử nghiệm 6 bộ trọng số trên dữ liệu Walk-Forward của đúng đài anh đang chọn và khóa vào bộ có tỷ lệ nổ &amp; ROI cao nhất.
+          </div>
+        </section>
+
+        <!-- SECTION 6 -->
+        <section class="tai-card searchable" id="sec-extra-modes">
+          <div class="tai-card-head">
+            <h2>6. Đầu–Đuôi, Số Đá, Đá Xiên &amp; Bao Đảo 3–4 Số</h2>
+            <span class="tai-tag tai-tag-idle">Đa kèo</span>
+          </div>
+          <div class="tai-guide-grid-2">
+            <div class="tai-guide-box">
+              <div class="tai-guide-box-head"><span>Đầu – Đuôi (G8/G7 &amp; ĐB)</span></div>
+              Chấm điểm riêng <code class="tai-guide-code">ddScore</code> từ giải ĐB và giải Tám (MN/MT) / giải Bảy (MB) cộng thêm thưởng Tổng ĐB.
+            </div>
+            <div class="tai-guide-box">
+              <div class="tai-guide-box-head"><span>Số Đá &amp; Đá Xiên (Pair Lift)</span></div>
+              Dùng công thức <code class="tai-guide-code">Lift(A,B) = P(A∩B)/(P(A)×P(B))</code> để tìm cặp số thực sự hay về chung trong cùng kỳ hoặc chéo 2 đài.
+            </div>
+          </div>
+          <div class="tai-guide-box" style="margin-top:0.85em;">
+            <div class="tai-guide-box-head"><span>Bao Đảo 3 Số &amp; 4 Số</span></div>
+            Ví dụ bộ <code class="tai-guide-code">1, 2, 3</code> đảo 6 vòng (ra bất kỳ hoán vị nào cũng trúng). Có sẵn ô nhập thử 3–4 số để tính ngay số vòng đảo và xác suất.
+          </div>
+        </section>
+
+        <!-- SECTION 7 -->
+        <section class="tai-card searchable" id="sec-heatmap">
+          <div class="tai-card-head">
+            <h2>7. Bản Đồ Nhiệt (00–99) &amp; 4 Dạng Đặc Biệt</h2>
+          </div>
+          <ul class="tai-guide-ul">
+            <li><b>Bản đồ nhiệt 00–99:</b> Bấm vào bất kỳ ô số nào để mở hộp thoại chi tiết (Z-Score, Markov, Gan, cặp lộn, gợi ý 3 càng &amp; 4 càng đi kèm).</li>
+            <li><b>Tab 3 Số &amp; 4 Số:</b> Thống kê lịch sử <b>Tam Hoa (<code class="tai-guide-code">AAA</code>)</b>, <b>Tứ Quý (<code class="tai-guide-code">AAAA</code>)</b>, <b>Số Gánh (<code class="tai-guide-code">ABA</code>)</b> và <b>Đối Xứng (<code class="tai-guide-code">ABBA</code>)</b>.</li>
+          </ul>
+        </section>
+
+        <!-- SECTION 8 -->
+        <section class="tai-card searchable" id="sec-backtest">
+          <div class="tai-card-head">
+            <h2>8. Kiểm Chứng Backtest &amp; Quản Lý Vốn (ROI / P&amp;L)</h2>
+            <span class="tai-tag tai-tag-ok">Walk-Forward</span>
+          </div>
+          <div class="tai-guide-callout">
+            <b>0% rò rỉ tương lai:</b> Khi chấm ngày <code class="tai-guide-code">T</code>, hệ thống chỉ được phép dùng dữ liệu từ ngày <code class="tai-guide-code">T-1</code> trở về trước để chốt số rồi mới đối chiếu kết quả thật ngày <code class="tai-guide-code">T</code>.
+          </div>
+          <ul class="tai-guide-ul">
+            <li><b>Cách đi tiền:</b> <i>Đều tay (1x)</i> hoặc <i>Gấp thếp trần 3 bậc (1x &rarr; 1.5x &rarr; 2x)</i>.</li>
+            <li><b>Bộ lọc Bỏ Kỳ (No-Bet):</b> Chọn ngưỡng Hội tụ <code class="tai-guide-code">&ge; 76đ / 80đ / 84đ</code> để xem hiệu quả lọc nhiễu trên đường cong lợi nhuận.</li>
+            <li><b>Chốt lời (Take-Profit) / Cắt lỗ (Stop-Loss) &amp; Max Drawdown:</b> Đo mức sụt giảm vốn sâu nhất để quản trị rủi ro.</li>
+          </ul>
+        </section>
+
+        <!-- SECTION 9 -->
+        <section class="tai-card searchable" id="sec-tickets">
+          <div class="tai-card-head">
+            <h2>9. Sổ Vé Cá Nhân &amp; Tự Động Dò Kết Quả</h2>
+          </div>
+          <p>Lưu trực tiếp trong trình duyệt (<code class="tai-guide-code">localStorage</code>), tự động dò đa nháy/cặp đá/Vietlott với kho dữ liệu thật, tính lãi lỗ ròng và hỗ trợ Sao lưu / Khôi phục JSON. Khi bấm <i>Xóa hết sổ</i>, hệ thống sẽ mở hộp thoại xác nhận an toàn.</p>
+        </section>
+
+        <!-- SECTION 10 -->
+        <section class="tai-card searchable" id="sec-vietlott">
+          <div class="tai-card-head">
+            <h2>10. Vietlott &amp; Hệ Thống Bao Số Rút Gọn (Wheeling)</h2>
+            <span class="tai-tag tai-tag-ok">Tiết kiệm 85–98%</span>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="tai-guide-table">
+              <thead>
+                <tr><th>Công thức</th><th>Số vé đơn</th><th>Chi phí rút gọn</th><th>Bao đầy đủ</th><th>Tiết kiệm</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><b>Bao 8 bóng</b></td><td>4 vé đơn</td><td><b>40.000 đ</b></td><td>28 vé (280.000 đ)</td><td><span class="tai-tag tai-tag-ok">85.7%</span></td></tr>
+                <tr><td><b>Bao 9 bóng</b></td><td>7 vé đơn</td><td><b>70.000 đ</b></td><td>84 vé (840.000 đ)</td><td><span class="tai-tag tai-tag-ok">91.7%</span></td></tr>
+                <tr><td><b>Bao 10 bóng</b></td><td>10 vé đơn</td><td><b>100.000 đ</b></td><td>210 vé (2.100.000 đ)</td><td><span class="tai-tag tai-tag-ok">95.2%</span></td></tr>
+                <tr><td><b>Bao 12 bóng</b></td><td>14 vé đơn</td><td><b>140.000 đ</b></td><td>924 vé (9.240.000 đ)</td><td><span class="tai-tag tai-tag-ok">98.5%</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p style="margin-top:0.75em;">Bảng kiểm định bên phải duyệt vét cạn <b>100% các trường hợp</b> trúng 4/5/6 bóng trong dàn để tính xác suất có vé trúng &ge; 3, &ge; 4, &ge; 5 hay Jackpot 6 số.</p>
+        </section>
+
+        <!-- SECTION 11 -->
+        <section class="tai-card searchable" id="sec-telegram">
+          <div class="tai-card-head">
+            <h2>11. Quy Trình Tự Động 4 Khung Giờ &amp; Bot Telegram (v4.2)</h2>
+            <span class="tai-tag tai-tag-info">Tự động 0đ</span>
+          </div>
+          <div class="tai-guide-grid-4">
+            <div class="tai-guide-box">
+              <div class="tai-guide-box-head"><span>~06:45 Sáng</span><span class="tai-tag tai-tag-warn">Nhận định</span></div>
+              Lọc đúng đài quay hôm nay &amp; khóa Snapshot sáng vào SQLite.
+            </div>
+            <div class="tai-guide-box">
+              <div class="tai-guide-box-head"><span>16:35–16:40</span><span class="tai-tag tai-tag-info">Miền Nam</span></div>
+              Smart Polling đợi đủ đài MN &rarr; đối soát 1-1 &amp; báo % trúng.
+            </div>
+            <div class="tai-guide-box">
+              <div class="tai-guide-box-head"><span>17:35–17:40</span><span class="tai-tag tai-tag-info">Miền Trung</span></div>
+              Smart Polling đợi đủ đài MT &rarr; đối soát &amp; cập nhật % 30 ngày.
+            </div>
+            <div class="tai-guide-box">
+              <div class="tai-guide-box-head"><span>18:30–18:35</span><span class="tai-tag tai-tag-ok">MB &amp; Vietlott</span></div>
+              Đối soát MB + Mega 6/45 hoặc Power 6/55 &rarr; gửi Telegram.
+            </div>
+          </div>
+        </section>
+      </article>
     </main>
   </div>
 
+  <dialog id="taiModal" class="tai-modal">
+    <div class="tai-modal-head">
+      <h2 id="tai-modal-title"></h2>
+      <form method="dialog" class="tai-close-form"><button class="tai-btn tai-icon-btn" aria-label="Đóng">×</button></form>
+    </div>
+    <div id="tai-modal-body" class="tai-modal-body"></div>
+  </dialog>
+
   <script>
-    const searchInput = document.getElementById('guideSearch');
-    const sections = Array.from(document.querySelectorAll('section.searchable'));
-    searchInput.addEventListener('input', () => {
-      const q = searchInput.value.trim().toLowerCase();
-      sections.forEach(sec => {
-        if (!q || sec.innerText.toLowerCase().includes(q)) {
-          sec.classList.remove('hidden-by-search');
-        } else {
-          sec.classList.add('hidden-by-search');
+    (() => {
+      const $ = id => document.getElementById(id);
+      const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+      const lsGet = k => { try { return localStorage.getItem('tuan.' + k); } catch { return null; } };
+      const lsSave = (k, v) => { try { localStorage.setItem('tuan.' + k, v); } catch {} };
+      const moonIcon = '<svg class="tai-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3A9 9 0 1 0 21 12Q11 14 12 3Z"/></svg>';
+      const screenIcon = '<svg class="tai-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4H20V16H4ZM7 21H17M12 16V21"/></svg>';
+      const narrow = () => matchMedia('(max-width:850px)').matches;
+
+      const qs = new URLSearchParams(location.search);
+      let zoom = clamp(Math.round((Number(qs.get('zoom') || lsGet('zoom')) || 100) / 5) * 5, 80, 150);
+      let light = qs.has('theme') ? qs.get('theme') === 'light' : lsGet('theme') === 'light';
+      let wasNarrow = null;
+
+      function setMenu(open, focus = false) {
+        const shell = $('shell');
+        shell.classList.toggle('closed', !open);
+        $('toggleMenuBtn').setAttribute('aria-expanded', String(open));
+        $('main').inert = shell.classList.contains('compact') && open;
+        if (focus) {
+          if (open) (document.querySelector('#nav .nav-btn.active') || $('closemenu')).focus();
+          else $('toggleMenuBtn').focus();
+        }
+      }
+
+      function display() {
+        document.documentElement.classList.toggle('light', light);
+        document.documentElement.style.setProperty('--tai-scale', (zoom / 100).toFixed(2));
+        $('themeBtn').innerHTML = moonIcon + '<span>' + (light ? 'Chế độ tối' : 'Chế độ sáng') + '</span>';
+        $('scaleBtn').innerHTML = screenIcon + '<span>' + zoom + '%</span>';
+        const isNarrow = narrow();
+        $('shell').classList.toggle('compact', isNarrow);
+        if (isNarrow !== wasNarrow) setMenu(!isNarrow);
+        else setMenu(!$('shell').classList.contains('closed'));
+        wasNarrow = isNarrow;
+      }
+
+      function openZoom() {
+        $('tai-modal-title').textContent = 'Hiển thị & Thu phóng';
+        $('tai-modal-body').innerHTML =
+          '<p>Thu phóng áp dụng đồng bộ trên toàn hệ thống TUẤN AI (80–150%).</p><div class="tai-row">' +
+          '<button type="button" class="tai-btn" data-a="minus"' + (zoom <= 80 ? ' disabled' : '') + '>−</button><b>' + zoom + '%</b>' +
+          '<button type="button" class="tai-btn" data-a="plus"' + (zoom >= 150 ? ' disabled' : '') + '>+</button>' +
+          '<button type="button" class="tai-btn" data-a="reset-zoom">Về 100%</button></div>';
+        if (!$('taiModal').open) $('taiModal').showModal();
+      }
+
+      document.addEventListener('click', e => {
+        const el = e.target.closest('[data-a]');
+        if (!el || el.disabled) return;
+        const a = el.dataset.a;
+        if (a === 'menu') setMenu($('shell').classList.contains('closed'), true);
+        if (a === 'theme') { light = !light; lsSave('theme', light ? 'light' : 'dark'); display(); }
+        if (a === 'display') openZoom();
+        if (a === 'minus' || a === 'plus' || a === 'reset-zoom') {
+          zoom = a === 'reset-zoom' ? 100 : clamp(zoom + (a === 'plus' ? 5 : -5), 80, 150);
+          lsSave('zoom', String(zoom));
+          display();
+          openZoom();
         }
       });
-    });
 
-    const navLinks = Array.from(document.querySelectorAll('.nav-link'));
-    navLinks.forEach(link => {
-      link.addEventListener('click', () => {
-        navLinks.forEach(l => l.classList.remove('active'));
-        link.classList.add('active');
-        document.getElementById('sidebar').classList.remove('open');
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && !$('taiModal').open && narrow() && !$('shell').classList.contains('closed')) setMenu(false, true);
       });
-    });
+
+      $('guideSearch').addEventListener('input', () => {
+        const q = $('guideSearch').value.trim().toLowerCase();
+        document.querySelectorAll('section.searchable').forEach(sec => {
+          sec.classList.toggle('tai-guide-hidden', Boolean(q && !sec.innerText.toLowerCase().includes(q)));
+        });
+      });
+
+      document.querySelectorAll('#nav .nav-btn').forEach(link => {
+        link.addEventListener('click', () => {
+          document.querySelectorAll('#nav .nav-btn').forEach(l => { l.classList.remove('active'); l.removeAttribute('aria-current'); });
+          link.classList.add('active');
+          link.setAttribute('aria-current', 'page');
+          if (narrow()) setMenu(false);
+        });
+      });
+
+      window.addEventListener('resize', display);
+      display();
+    })();
   </script>
 </body>
 </html>

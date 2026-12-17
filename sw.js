@@ -1,5 +1,5 @@
-const CACHE_NAME = 'tuan-ai-kqxs-v4.1';
-const ASSETS = ['./', './index.html', './manifest.json', './assets/tuan-ai-icon.png'];
+const CACHE_NAME = 'tuan-ai-kqxs-v4.3';
+const ASSETS = ['./', './index.html', './huong-dan.html', './ui.css', './tuan-kqxs.css', './manifest.json', './assets/tuan-ai-icon.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
