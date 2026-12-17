@@ -1,18 +1,34 @@
-name: Auto Crawl, Analyze & Notify Lottery (v4.1)
+name: Auto Crawl, Analyze & Notify Lottery (v4.2)
 
 on:
   schedule:
-    # Chạy tự động mỗi ngày sau giờ quay 3 miền (Giờ Việt Nam UTC+7):
-    # 09:45 UTC = 16:45 VN (sau giờ quay Miền Nam -> gửi riêng MN)
-    # 10:45 UTC = 17:45 VN (sau giờ quay Miền Trung -> gửi riêng MT)
-    # 11:45 UTC = 18:45 VN (sau giờ quay Miền Bắc & Vietlott -> gửi riêng MB + Vietlott)
-    - cron: '45 9,10,11 * * *'
+    # 4 khung giờ tự động mỗi ngày (Giờ Việt Nam UTC+7):
+    # - 23:45 UTC (06:45 VN): Nhận định sáng sớm MB, MN, MT & Vietlott theo đúng đài hôm nay
+    # - 09:35 UTC (16:35 VN): Chờ KQXS Miền Nam (+5p ~16:40) -> đối soát & báo tỉ lệ % trúng
+    # - 10:35 UTC (17:35 VN): Chờ KQXS Miền Trung (+5p ~17:40) -> đối soát & báo tỉ lệ % trúng
+    # - 11:30 UTC (18:30 VN): Chờ KQXS Miền Bắc & Vietlott (+5p ~18:35) -> đối soát & báo tỉ lệ % trúng
+    - cron: '45 23 * * *'
+    - cron: '35 9 * * *'
+    - cron: '35 10 * * *'
+    - cron: '30 11 * * *'
   workflow_dispatch:
     inputs:
-      backfill_days:
-        description: 'Số ngày lịch sử muốn quét bù (ví dụ: 90 hoặc 180 cho lần chạy đầu)'
+      mode:
+        description: 'Chế độ chạy (morning = nhận định sáng, post_draw = đối soát sau xổ, full = tổng hợp)'
+        type: choice
+        options:
+          - morning
+          - post_draw
+          - full
+        default: 'post_draw'
+      regions:
+        description: 'Danh sách miền (mb,mn,mt,vietlott hoặc mn hoặc mt hoặc mb,vietlott)'
         required: false
-        default: '90'
+        default: 'mb,mn,mt,vietlott'
+      backfill_days:
+        description: 'Số ngày lịch sử muốn quét bù (0 = tự động)'
+        required: false
+        default: '0'
 
 permissions:
   contents: write
@@ -34,12 +50,43 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Run Crawler & Statistical Scoring Engine v4.1
+      - name: Resolve Schedule Mode & Target Regions
+        id: ctx
+        run: |
+          EVENT_NAME="${{ github.event_name }}"
+          UTC_HOUR="$(date -u +'%H')"
+          if [ "$EVENT_NAME" = "schedule" ]; then
+            if [ "$UTC_HOUR" = "23" ] || [ "$UTC_HOUR" = "00" ]; then
+              MODE="morning"
+              REGIONS="mb,mn,mt,vietlott"
+            elif [ "$UTC_HOUR" = "09" ]; then
+              MODE="post_draw"
+              REGIONS="mn"
+            elif [ "$UTC_HOUR" = "10" ]; then
+              MODE="post_draw"
+              REGIONS="mt"
+            else
+              MODE="post_draw"
+              REGIONS="mb,vietlott"
+            fi
+          else
+            MODE="${{ github.event.inputs.mode || 'post_draw' }}"
+            REGIONS="${{ github.event.inputs.regions || 'mb,mn,mt,vietlott' }}"
+          fi
+          echo "mode=$MODE" >> "$GITHUB_OUTPUT"
+          echo "regions=$REGIONS" >> "$GITHUB_OUTPUT"
+          echo "Chạy chế độ: $MODE | Miền: $REGIONS (UTC hour=$UTC_HOUR)"
+
+      - name: Run Crawler, Morning Snapshot & Post-Draw Grading v4.2
         run: |
           BACKFILL="${{ github.event.inputs.backfill_days || '0' }}"
-          python scripts/run_pipeline.py --mb-days 90 --mn-days 180 --mt-days 180 --vietlott-days 180 --backfill-days "$BACKFILL"
+          python scripts/run_pipeline.py \
+            --mode "${{ steps.ctx.outputs.mode }}" \
+            --regions "${{ steps.ctx.outputs.regions }}" \
+            --mb-days 90 --mn-days 180 --mt-days 180 --vietlott-days 180 \
+            --backfill-days "$BACKFILL"
 
-      - name: Commit updated SQLite & JSON to GitHub Pages
+      - name: Commit updated SQLite, Predictions & JSON to GitHub Pages
         run: |
           git config user.name "tuan-ai-bot"
           git config user.email "bot@users.noreply.github.com"
@@ -47,11 +94,12 @@ jobs:
           if git diff --staged --quiet; then
             echo "Không có dữ liệu mới cần cập nhật."
           else
-            git commit -m "chore(data): auto-update lottery analytics v4.1 $(date -u +'%Y-%m-%d %H:%M UTC')"
+            git commit -m "chore(data): auto-update ${{ steps.ctx.outputs.mode }} (${{ steps.ctx.outputs.regions }}) $(date -u +'%Y-%m-%d %H:%M UTC')"
+            git pull --rebase origin main || true
             git push
           fi
 
-      - name: Send Telegram / Email Auto Briefing (Per-Region Slot)
+      - name: Send Telegram / Email Notification
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -61,18 +109,10 @@ jobs:
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
           NOTIFY_EMAIL: ${{ secrets.NOTIFY_EMAIL }}
         run: |
-          EVENT_NAME="${{ github.event_name }}"
-          UTC_HOUR="$(date -u +'%H')"
-          if [ "$EVENT_NAME" = "schedule" ]; then
-            if [ "$UTC_HOUR" = "09" ]; then
-              REGIONS="mn"
-            elif [ "$UTC_HOUR" = "10" ]; then
-              REGIONS="mt"
-            else
-              REGIONS="mb,vietlott"
-            fi
+          MODE="${{ steps.ctx.outputs.mode }}"
+          if [ "$MODE" = "full" ]; then
+            BOT_MODE="legacy"
           else
-            REGIONS="mb,mn,mt,vietlott"
+            BOT_MODE="$MODE"
           fi
-          echo "Gửi bản tin cho nhóm miền: $REGIONS"
-          python scripts/notify_bot.py --regions "$REGIONS"
+          python scripts/notify_bot.py --mode "$BOT_MODE" --regions "${{ steps.ctx.outputs.regions }}"

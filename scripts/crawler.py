@@ -13,7 +13,13 @@ import os
 import re
 import sqlite3
 import time
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Tuple
+
+from schedule_config import (
+    get_stations_for_date,
+    get_vietlott_games_for_date,
+    is_valid_station_for_date,
+)
 
 try:
     import requests
@@ -36,26 +42,20 @@ def vn_today() -> dt.date:
 
 def expected_station_count(region: str, target_date: dt.date) -> int:
     """Số đài mở thưởng chuẩn theo từng miền và thứ trong tuần (Python weekday: 0=T2 .. 6=CN)."""
-    wd = target_date.weekday()
-    if region == "mb":
-        return 1
-    if region == "mn":
-        return 4 if wd == 5 else 3  # Thứ 7 có 4 đài (TP.HCM, Long An, Bình Phước, Hậu Giang)
-    if region == "mt":
-        return 3 if wd in (3, 5, 6) else 2  # T5, T7, CN có 3 đài; các ngày khác 2 đài
-    return 1
+    stations = get_stations_for_date(region, target_date)
+    return len(stations) if stations else 1
 
 
 def is_region_drawn_today(region: str, now_vn: Optional[dt.datetime] = None) -> bool:
-    """Kiểm tra miền đã qua giờ mở thưởng hôm nay theo giờ Việt Nam (UTC+7) chưa."""
+    """Kiểm tra miền đã tới khung giờ mở thưởng hôm nay theo giờ Việt Nam (UTC+7) chưa."""
     now = now_vn or vn_now()
     hm = (now.hour, now.minute)
     if region == "mn":
-        return hm >= (16, 35)
+        return hm >= (16, 30)
     if region == "mt":
-        return hm >= (17, 35)
+        return hm >= (17, 30)
     if region == "mb":
-        return hm >= (18, 35)
+        return hm >= (18, 25)
     return True
 
 
@@ -178,9 +178,27 @@ def init_db(db_path: str) -> sqlite3.Connection:
         )
         """
     )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS daily_predictions (
+            pred_date TEXT NOT NULL,
+            region TEXT NOT NULL,
+            station TEXT NOT NULL,
+            confidence_score INTEGER,
+            recommend_bet INTEGER,
+            payload_json TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'PENDING',
+            grade_json TEXT,
+            created_at TEXT NOT NULL,
+            graded_at TEXT,
+            PRIMARY KEY (pred_date, region, station)
+        )
+        """
+    )
     conn.execute("CREATE INDEX IF NOT EXISTS idx_trad_region_date ON traditional_draws(region, draw_date)")
     conn.execute("CREATE INDEX IF NOT EXISTS idx_trad_station ON traditional_draws(region, station, draw_date)")
     conn.execute("CREATE INDEX IF NOT EXISTS idx_vietlott_game_date ON vietlott_draws(game, draw_date)")
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_pred_date_reg ON daily_predictions(pred_date, region)")
     conn.commit()
     return conn
 
@@ -208,13 +226,32 @@ def fetch_html(url: str, timeout: int = 15, retries: int = 2) -> Optional[str]:
     return None
 
 
+def _find_minhngoc_box_for_date(soup, date_iso: str):
+    """Tìm đúng khối .box_kqxs chứa ngày quay date_iso (tránh bóc nhầm các ngày khác cùng tuần trên trang Minh Ngọc)."""
+    d = dt.date.fromisoformat(date_iso)
+    candidates = {
+        d.strftime("%d/%m/%Y"),
+        d.strftime("%d-%m-%Y"),
+        f"{d.day}/{d.month}/{d.year}",
+        f"{d.day}-{d.month}-{d.year}",
+    }
+    boxes = soup.select(".box_kqxs")
+    for box in boxes:
+        head = box.select_one(".title") or box.select_one("h2") or box.select_one(".ngay")
+        head_txt = head.get_text(" ", strip=True) if head else box.get_text(" ", strip=True)[:180]
+        if any(tok in head_txt for tok in candidates):
+            return box
+    return None
+
+
 def parse_minhngoc_mb(html: str, date_iso: str) -> Optional[Dict]:
-    """Bóc tách bảng kết quả Miền Bắc từ Minh Ngọc (có kiểm tra khớp ngày)."""
+    """Bóc tách bảng kết quả Miền Bắc từ Minh Ngọc (khớp đúng box ngày quay)."""
     if not _html_matches_date(html, date_iso):
         return None
     soup = make_soup(html)
     if soup is None:
         return None
+    scope = _find_minhngoc_box_for_date(soup, date_iso) or soup
     prizes: Dict[str, List[str]] = {}
 
     class_map = {
@@ -228,14 +265,14 @@ def parse_minhngoc_mb(html: str, date_iso: str) -> Optional[Dict]:
         "giai7": "G7",
     }
     for cls, code in class_map.items():
-        cell = soup.find("td", class_=cls)
+        cell = scope.find("td", class_=cls)
         if cell:
             nums = extract_numbers(cell.get_text(" "), min_len=2, max_len=6)
             if nums:
                 prizes[code] = nums
 
     if "DB" not in prizes:
-        for tr in soup.find_all("tr"):
+        for tr in scope.find_all("tr"):
             cells = tr.find_all(["td", "th"])
             if len(cells) >= 2:
                 label = cells[0].get_text(" ", strip=True).lower()
@@ -257,18 +294,23 @@ def parse_minhngoc_mb(html: str, date_iso: str) -> Optional[Dict]:
 
 
 def parse_minhngoc_mn_mt(html: str, date_iso: str, region: str) -> List[Dict]:
-    """Bóc tách bảng nhiều đài Miền Nam / Miền Trung từ Minh Ngọc (có kiểm tra khớp ngày)."""
+    """Bóc tách bảng nhiều đài Miền Nam / Miền Trung từ Minh Ngọc (chỉ lấy đúng box ngày quay & đúng đài theo thứ)."""
     if not _html_matches_date(html, date_iso):
         return []
     soup = make_soup(html)
     if soup is None:
         return []
+    box = _find_minhngoc_box_for_date(soup, date_iso)
+    if box is None:
+        return []
+
+    target_date = dt.date.fromisoformat(date_iso)
     results: List[Dict] = []
 
-    for tbl in soup.select("table.rightcl"):
+    for tbl in box.select("table.rightcl"):
         tinh_el = tbl.find("td", class_="tinh")
         station_name = normalize_station_name(tinh_el.get_text(" ", strip=True) if tinh_el else "")
-        if not station_name:
+        if not station_name or not is_valid_station_for_date(region, station_name, target_date):
             continue
 
         prizes: Dict[str, List[str]] = {}
@@ -550,6 +592,9 @@ def crawl_date(conn: sqlite3.Connection, target_date: dt.date, sleep_sec: float 
                 records = fb3
 
         for r in records:
+            st_norm = normalize_station_name(r["station"])
+            if not is_valid_station_for_date(r["region"], st_norm, target_date):
+                continue
             conn.execute(
                 """
                 INSERT OR REPLACE INTO traditional_draws
@@ -559,7 +604,7 @@ def crawl_date(conn: sqlite3.Connection, target_date: dt.date, sleep_sec: float 
                 (
                     r["draw_date"],
                     r["region"],
-                    normalize_station_name(r["station"]),
+                    st_norm,
                     json.dumps(r["prizes"], ensure_ascii=False),
                     r["source"],
                     now_iso,
@@ -571,6 +616,84 @@ def crawl_date(conn: sqlite3.Connection, target_date: dt.date, sleep_sec: float 
 
     conn.commit()
     return inserted
+
+
+def prune_invalid_weekday_rows(conn: sqlite3.Connection) -> int:
+    """Dọn các bản ghi bị gán nhầm ngày quay không đúng lịch mở thưởng của đài."""
+    rows = conn.execute("SELECT draw_date, region, station FROM traditional_draws WHERE region IN ('mn', 'mt')").fetchall()
+    to_delete: List[Tuple[str, str, str]] = []
+    for d_iso, reg, st in rows:
+        try:
+            d_obj = dt.date.fromisoformat(d_iso)
+        except ValueError:
+            continue
+        if not is_valid_station_for_date(reg, st, d_obj):
+            to_delete.append((d_iso, reg, st))
+    if to_delete:
+        conn.executemany(
+            "DELETE FROM traditional_draws WHERE draw_date = ? AND region = ? AND station = ?",
+            to_delete,
+        )
+        conn.commit()
+    return len(to_delete)
+
+
+def has_complete_results(conn: sqlite3.Connection, target_date: dt.date, regions: List[str]) -> Tuple[bool, List[str]]:
+    """Kiểm tra đã đủ 100% đài mở thưởng hôm nay cho các miền yêu cầu chưa."""
+    date_iso = target_date.isoformat()
+    missing: List[str] = []
+    for reg in regions:
+        if reg in ("mb", "mn", "mt"):
+            expected = set(get_stations_for_date(reg, target_date))
+            rows = conn.execute(
+                "SELECT station FROM traditional_draws WHERE draw_date = ? AND region = ?",
+                (date_iso, reg),
+            ).fetchall()
+            got = {r[0] for r in rows}
+            diff = sorted(expected - got)
+            if diff:
+                missing.append(f"{reg.upper()}({', '.join(diff)})")
+        elif reg == "vietlott":
+            games = get_vietlott_games_for_date(target_date)
+            for g in games:
+                row = conn.execute(
+                    "SELECT 1 FROM vietlott_draws WHERE draw_date = ? AND game = ?",
+                    (date_iso, g),
+                ).fetchone()
+                if not row:
+                    missing.append(f"VIETLOTT({g})")
+    return (len(missing) == 0, missing)
+
+
+def wait_for_region_results(
+    conn: sqlite3.Connection,
+    target_date: dt.date,
+    regions: List[str],
+    max_wait_sec: int = 660,
+    poll_interval_sec: int = 35,
+) -> Tuple[bool, List[str]]:
+    """
+    Smart Polling sau giờ quay (+5p): kiểm tra đủ đài ngày target_date;
+    nếu nguồn web lên chậm sẽ tự ngủ và thử cào lại tối đa max_wait_sec.
+    """
+    deadline = time.monotonic() + max(0, max_wait_sec)
+    attempt = 0
+    while True:
+        attempt += 1
+        crawl_date(conn, target_date)
+        if "vietlott" in regions:
+            crawl_Vietlott_homepage(conn)
+        ok, missing = has_complete_results(conn, target_date, regions)
+        if ok:
+            print(f"[OK] Đã đủ 100% KQXS ngày {target_date.strftime('%d/%m/%Y')} cho {','.join(regions)} (lần thử #{attempt}).")
+            return True, []
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            print(f"[WARN] Hết thời gian chờ Smart Polling ({max_wait_sec}s), còn thiếu: {', '.join(missing)}")
+            return False, missing
+        sleep_s = min(poll_interval_sec, max(5, int(remaining)))
+        print(f"[WAIT] Đang chờ KQXS ngày {target_date.strftime('%d/%m/%Y')} ({', '.join(missing)}) — thử lại sau {sleep_s}s...")
+        time.sleep(sleep_s)
 
 
 def sync_missing_days(conn: sqlite3.Connection, lookback_days: int = 180) -> int:

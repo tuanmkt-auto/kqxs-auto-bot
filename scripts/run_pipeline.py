@@ -20,13 +20,28 @@ from analytics_engine import (
     calc_ac_value,
     generate_vietlott_wheel,
 )
-from crawler import VN_TZ, init_db, sync_missing_days
+from crawler import (
+    VN_TZ,
+    init_db,
+    prune_invalid_weekday_rows,
+    sync_missing_days,
+    vn_today,
+    wait_for_region_results,
+)
+from prediction_tracker import (
+    export_predictions_history,
+    generate_and_save_morning_predictions,
+    grade_predictions_for_date,
+)
 from real_3months_data import MB_RAW, MEGA645_RAW, MN_RAW, MT_RAW, POWER655_RAW
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DB_PATH = os.path.join(BASE_DIR, "data", "lottery_history.db")
 JSON_OUT_PATH = os.path.join(BASE_DIR, "data", "latest_analytics.json")
 CSV_OUT_PATH = os.path.join(BASE_DIR, "data", "ket_qua_tong_hop_2026.csv")
+MORNING_OUT_PATH = os.path.join(BASE_DIR, "data", "morning_briefing.json")
+POST_DRAW_OUT_PATH = os.path.join(BASE_DIR, "data", "post_draw_report.json")
+PRED_HISTORY_OUT_PATH = os.path.join(BASE_DIR, "data", "predictions_history.json")
 
 XOSODAIPHAT_MN_DATES = {"30/11/2026", "01/12/2026", "02/12/2026", "03/12/2026"}
 
@@ -254,32 +269,100 @@ def analyze_vietlott(conn: sqlite3.Connection, window_days: int = 180) -> Dict:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="ANT ANALYTICS v4.1 Multi-Horizon Real Data Pipeline")
+    parser = argparse.ArgumentParser(description="TUẤN AI v4.2 Multi-Horizon Real Data & Grading Pipeline")
     parser.add_argument("--mb-days", type=int, default=DEFAULT_REGION_WINDOWS["mb"], help="Khung ngày Miền Bắc (mặc định 90)")
     parser.add_argument("--mn-days", type=int, default=DEFAULT_REGION_WINDOWS["mn"], help="Khung ngày Miền Nam (mặc định 180)")
     parser.add_argument("--mt-days", type=int, default=DEFAULT_REGION_WINDOWS["mt"], help="Khung ngày Miền Trung (mặc định 180)")
     parser.add_argument("--vietlott-days", type=int, default=DEFAULT_REGION_WINDOWS["vietlott"], help="Khung ngày Vietlott (mặc định 180)")
     parser.add_argument("--backfill-days", type=int, default=0, help="Số ngày quét bù khi chạy crawler (0 = dùng max các khung ngày)")
     parser.add_argument("--offline-only", action="store_true", help="Chỉ chạy phân tích từ dữ liệu trong DB")
+    parser.add_argument(
+        "--mode",
+        choices=["full", "morning", "post_draw"],
+        default="full",
+        help="Chế độ chạy: morning (nhận định sáng), post_draw (chờ KQ & đối soát +5p), full (mặc định)",
+    )
+    parser.add_argument(
+        "--regions",
+        default="mb,mn,mt,vietlott",
+        help="Danh sách miền xử lý, cách nhau bằng dấu phẩy (ví dụ: mn hoặc mt hoặc mb,vietlott)",
+    )
+    parser.add_argument(
+        "--wait-seconds",
+        type=int,
+        default=660,
+        help="Thời gian chờ tối đa (giây) cho Smart Polling ở chế độ post_draw (mặc định 660s)",
+    )
+    parser.add_argument(
+        "--target-date",
+        default="",
+        help="Ngày mục tiêu YYYY-MM-DD (để trống = ngày hôm nay theo giờ VN)",
+    )
     args = parser.parse_args()
+
+    target_date = dt.date.fromisoformat(args.target_date) if args.target_date else vn_today()
+    target_regions = [r.strip().lower() for r in args.regions.split(",") if r.strip()]
+    region_windows = {"mb": args.mb_days, "mn": args.mn_days, "mt": args.mt_days}
 
     conn = init_db(DB_PATH)
     conn.execute("DELETE FROM traditional_draws WHERE source LIKE '%seed%'")
     conn.commit()
 
     seed_real_data(conn)
+    pruned = prune_invalid_weekday_rows(conn)
+    if pruned:
+        print(f"[CLEAN] Đã dọn {pruned} bản ghi sai lịch đài theo thứ trong tuần.")
 
     if not args.offline_only:
-        max_lb = args.backfill_days if args.backfill_days > 0 else max(args.mb_days, args.mn_days, args.mt_days)
-        added = sync_missing_days(conn, lookback_days=max_lb)
-        print(f"[INFO] Đã đồng bộ thêm {added} bản ghi mới từ mạng (lookback={max_lb} ngày).")
+        if args.mode == "post_draw":
+            wait_for_region_results(
+                conn,
+                target_date,
+                target_regions,
+                max_wait_sec=max(0, args.wait_seconds),
+                poll_interval_sec=35,
+            )
+            # Bù nhẹ 7 ngày gần nhất nếu có ngày trước thiếu
+            added = sync_missing_days(conn, lookback_days=7)
+        else:
+            max_lb = args.backfill_days if args.backfill_days > 0 else max(args.mb_days, args.mn_days, args.mt_days)
+            added = sync_missing_days(conn, lookback_days=max_lb)
+        print(f"[INFO] Đã đồng bộ thêm {added} bản ghi mới từ mạng.")
+
+    if args.mode == "morning":
+        morning_data = generate_and_save_morning_predictions(
+            conn,
+            target_date,
+            region_windows=region_windows,
+            vietlott_days=args.vietlott_days,
+            regions_filter=target_regions,
+            force=False,
+        )
+        os.makedirs(os.path.dirname(MORNING_OUT_PATH), exist_ok=True)
+        with open(MORNING_OUT_PATH, "w", encoding="utf-8") as f:
+            json.dump(morning_data, f, ensure_ascii=False, separators=(",", ":"))
+        print(f"[OK] Đã chốt Snapshot nhận định sáng {target_date.strftime('%d/%m/%Y')}: {MORNING_OUT_PATH}")
+    elif args.mode == "post_draw":
+        grade_data = grade_predictions_for_date(
+            conn,
+            target_date,
+            regions=target_regions,
+            region_windows=region_windows,
+            vietlott_days=args.vietlott_days,
+        )
+        os.makedirs(os.path.dirname(POST_DRAW_OUT_PATH), exist_ok=True)
+        with open(POST_DRAW_OUT_PATH, "w", encoding="utf-8") as f:
+            json.dump(grade_data, f, ensure_ascii=False, separators=(",", ":"))
+        print(f"[OK] Đã chấm điểm đối soát sau xổ {target_date.strftime('%d/%m/%Y')}: {POST_DRAW_OUT_PATH}")
+
+    pred_cnt = export_predictions_history(conn, PRED_HISTORY_OUT_PATH, limit_days=60)
+    print(f"[OK] Đã xuất {pred_cnt} bản ghi lịch sử đối soát: {PRED_HISTORY_OUT_PATH}")
 
     csv_count = export_csv(conn, CSV_OUT_PATH)
     print(f"[OK] Đã xuất {csv_count} bảng kết quả thật ra CSV: {CSV_OUT_PATH}")
 
-    region_windows = {"mb": args.mb_days, "mn": args.mn_days, "mt": args.mt_days}
     payload = {
-        "version": "4.1",
+        "version": "4.2",
         "generatedAt": dt.datetime.now(VN_TZ).strftime("%Y-%m-%d %H:%M:%S"),
         "regionWindows": region_windows,
         "vietlottWindowDays": args.vietlott_days,
@@ -296,7 +379,7 @@ def main() -> None:
     os.makedirs(os.path.dirname(JSON_OUT_PATH), exist_ok=True)
     with open(JSON_OUT_PATH, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
-    print(f"[OK] Đã xuất JSON phân tích v4.1 (minified): {JSON_OUT_PATH}")
+    print(f"[OK] Đã xuất JSON phân tích v4.2 (minified): {JSON_OUT_PATH}")
 
 
 if __name__ == "__main__":
