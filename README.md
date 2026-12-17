@@ -26,13 +26,13 @@ Bộ mã nguồn vận hành **100% miễn phí trên GitHub (GitHub Actions + G
 
 ## Hướng dẫn đưa lên GitHub & Cài vào Điện thoại (5 phút)
 
-1. **Tạo Repository trong Organization `tuan-ai` trên GitHub:**
-   - Đăng nhập `https://github.com/tuan-ai` -> bấm **New** -> đặt tên `kqxs-auto-bot` (chọn **Public**) -> bấm **Create repository**.
+1. **Tạo Repository trong Organization `tuanmkt-auto` trên GitHub:**
+   - Đăng nhập `https://github.com/tuanmkt-auto` -> bấm **New** -> đặt tên `kqxs-auto-bot` (chọn **Public**) -> bấm **Create repository**.
 2. **Đẩy toàn bộ mã nguồn lên GitHub:**
    - Đẩy đầy đủ các file/thư mục (`index.html`, `manifest.json`, `sw.js`, `requirements.txt`, `assets/`, `scripts/`, `data/`, `.github/workflows/daily_update.yml`) lên kho vừa tạo.
 3. **Bật quyền cập nhật tự động & GitHub Pages:**
    - Vào **Settings -> Actions -> General -> Workflow permissions**, chọn **Read and write permissions** -> **Save**.
-   - Vào **Settings -> Pages**, chọn nhánh `main` (`/ root`) -> **Save** để nhận đường link ứng dụng `https://tuan-ai.github.io/kqxs-auto-bot/`.
+   - Vào **Settings -> Pages**, chọn nhánh `main` (`/ root`) -> **Save** để nhận đường link ứng dụng `https://tuanmkt-auto.github.io/kqxs-auto-bot/`.
 4. **Kích hoạt Bot Telegram / Email tự báo mỗi chiều (Tùy chọn — Miễn phí 100%):**
    - Trên Telegram, nhắn `@BotFather` gõ `/newbot` để lấy `TELEGRAM_BOT_TOKEN`, và nhắn `@userinfobot` để lấy `TELEGRAM_CHAT_ID`.
    - Vào kho GitHub -> **Settings -> Secrets and variables -> Actions -> New repository secret**, thêm `TELEGRAM_BOT_TOKEN` và `TELEGRAM_CHAT_ID` (hoặc thêm `SMTP_USER`, `SMTP_PASS`, `NOTIFY_EMAIL` nếu muốn nhận Email).
