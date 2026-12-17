@@ -1,0 +1,18 @@
+{
+  "name": "TUẤN AI — Phân Tích Xác Suất Số",
+  "short_name": "Tuấn AI KQXS",
+  "description": "Bảng điều khiển tự động phân tích xác suất Xổ số 3 Miền & Vietlott — Tuấn AI",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f1e36",
+  "theme_color": "#0f1e36",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./assets/tuan-ai-icon.png",
+      "sizes": "200x200",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
