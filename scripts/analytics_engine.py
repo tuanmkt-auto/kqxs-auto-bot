@@ -860,6 +860,182 @@ def _compute_special_patterns(daily_stations: List[List[Dict]], region: str) -> 
     return out
 
 
+BONG_DUONG_MAP: Dict[str, str] = {str(d): str((d + 5) % 10) for d in range(10)}
+
+
+def extract_kep_giua(prizes: Dict[str, List[str]]) -> set:
+    """Bắt các cặp 2 số kẹp giữa 2 chữ số giống nhau trong giải 4–6 số (vd: 4[28]4 -> 28)."""
+    res = set()
+    for vals in prizes.values():
+        for v in vals:
+            if len(v) >= 4:
+                for i in range(len(v) - 3):
+                    if v[i] == v[i + 3]:
+                        res.add(v[i + 1 : i + 3])
+    return res
+
+
+def apply_diversity_guard(scored: List[Dict], limit: int = 6, max_per_head: int = 2) -> List[Dict]:
+    """Chống lệch Đầu số ở Top 6: tối đa max_per_head số cùng Đầu trong Top 6, giữ nguyên phần còn lại."""
+    chosen: List[Dict] = []
+    deferred: List[Dict] = []
+    head_cnt: collections.Counter = collections.Counter()
+    for item in scored:
+        h = item["num"][0]
+        if len(chosen) < limit and head_cnt[h] < max_per_head:
+            chosen.append(item)
+            head_cnt[h] += 1
+        else:
+            deferred.append(item)
+    while len(chosen) < limit and deferred:
+        chosen.append(deferred.pop(0))
+    return chosen + deferred
+
+
+def _apply_region_adaptive_v44(
+    scored_2d: List[Dict],
+    region: str,
+    prev_records: List[Dict],
+    yest_records: List[Dict],
+    recent_4_records: List[List[Dict]],
+    auto_calibrate_map: Optional[Dict[str, float]] = None,
+) -> List[Dict]:
+    """
+    Tinh chỉnh điểm theo quy luật thực nghiệm riêng từng miền (v4.4):
+    - MB: Cầu ghép ĐB–G1, Kép giữa, Gan rơi 5–9 kỳ, Chạm ĐB.
+    - MN: Gỡ bias Cầu lộn ĐB, ưu tiên Tiến/Lùi ĐB (±1), Nhịp nóng 4 kỳ & Liên thông T-1 toàn miền.
+    - MT: Rơi G8 tuần trước, Rơi đa nháy, Liên thông T-1 ≥2 đài / ≥3 nháy, Kép bằng & Bóng dương ĐB (+5), trừ Gan sâu.
+    """
+    if not prev_records:
+        return scored_2d
+
+    prim_prev = prev_records[0]
+    _, _, _, prev_db_full, _ = extract_tails_from_prizes(prim_prev["prizes"])
+    prev_db = prev_db_full[-2:] if len(prev_db_full) >= 2 else ""
+    prev_g1_list = prim_prev["prizes"].get("G1") or []
+    prev_g1 = prev_g1_list[0][-2:] if prev_g1_list and len(prev_g1_list[0]) >= 2 else ""
+    prev_g8 = {x[-2:] for x in (prim_prev["prizes"].get("G8") or []) if len(x) >= 2}
+    prev_kep = extract_kep_giua(prim_prev["prizes"])
+
+    prev_cnt: collections.Counter = collections.Counter()
+    for r in prev_records:
+        t2, _, _, _, _ = extract_tails_from_prizes(r["prizes"])
+        prev_cnt.update(t2)
+
+    yest_cnt: collections.Counter = collections.Counter()
+    yest_st: collections.Counter = collections.Counter()
+    for yr in yest_records:
+        yt2, _, _, _, _ = extract_tails_from_prizes(yr["prizes"])
+        yest_cnt.update(yt2)
+        for n in set(yt2):
+            yest_st[n] += 1
+
+    freq4: collections.Counter = collections.Counter()
+    for day_recs in recent_4_records:
+        for r in day_recs:
+            t2, _, _, _, _ = extract_tails_from_prizes(r["prizes"])
+            freq4.update(t2)
+
+    cau_dbg1 = set()
+    if prev_db and prev_g1:
+        cau_dbg1.add(prev_db[0] + prev_g1[1])
+        cau_dbg1.add(prev_g1[0] + prev_db[1])
+
+    adj_db = set()
+    if prev_db and prev_db.isdigit():
+        v = int(prev_db)
+        adj_db = {f"{(v - 1) % 100:02d}", f"{(v + 1) % 100:02d}"}
+
+    bong_duong_db = (BONG_DUONG_MAP[prev_db[0]] + BONG_DUONG_MAP[prev_db[1]]) if (len(prev_db) == 2 and prev_db.isdigit()) else ""
+    cal_map = auto_calibrate_map or {}
+
+    adjusted: List[Dict] = []
+    for x in scored_2d:
+        item = dict(x)
+        n = item["num"]
+        sc = float(item["score"])
+        sigs = list(item.get("signals") or [])
+        extra_tags: List[str] = []
+
+        if region == "mb":
+            if n in cau_dbg1:
+                sc += 6.0
+                sigs.append("cau_dbg1")
+                extra_tags.append("Cầu ĐB–G1")
+            if n in prev_kep:
+                sc += 3.5
+                sigs.append("kep_giua")
+                extra_tags.append("Kẹp giữa")
+            if 5 <= item.get("gapDays", 0) <= 9:
+                sc += 3.5
+            if prev_db and (n[0] in prev_db or n[1] in prev_db):
+                sc += 2.0
+            if "dau_cam" in sigs:
+                sc -= 2.0
+        elif region == "mn":
+            if "cau_lon" in sigs:
+                sc -= 6.5
+                sigs = [s for s in sigs if s != "cau_lon"]
+            if n in adj_db:
+                sc += 5.5
+                sigs.append("tien_lui_db")
+                extra_tags.append("Tiến/lùi ĐB")
+            if freq4[n] >= 2:
+                sc += 4.0
+                sigs.append("nong_4_ky")
+                extra_tags.append("Nóng 4 kỳ")
+            if yest_cnt[n] >= 2 or yest_st[n] >= 2:
+                sc += 4.0
+                sigs.append("yest_mien")
+                extra_tags.append("Nổ T-1 miền")
+            if prev_cnt[n] >= 2:
+                sc += 5.0
+            if item.get("gapDays", 0) >= max(10, item.get("avgGap", 5) * 2):
+                sc -= 4.0
+        elif region == "mt":
+            if prev_cnt[n] >= 2:
+                sc += 8.0
+            if n in prev_g8:
+                sc += 7.5
+                sigs.append("roi_g8")
+                extra_tags.append("Rơi G8")
+            if yest_cnt[n] >= 3 or yest_st[n] >= 2:
+                sc += 6.0
+                sigs.append("yest_mien")
+                extra_tags.append("Nổ T-1 miền")
+            if n[0] == n[1]:
+                sc += 4.5
+                sigs.append("kep_bang")
+                extra_tags.append("Kép bằng")
+            if bong_duong_db and n == bong_duong_db:
+                sc += 4.5
+                sigs.append("bong_duong")
+                extra_tags.append("Bóng dương ĐB")
+            if freq4[n] >= 2:
+                sc += 3.0
+                sigs.append("nong_4_ky")
+            if item.get("gapDays", 0) >= max(10, item.get("avgGap", 5) * 2):
+                sc -= 6.0
+
+        # Auto-Calibrate từ kết quả hậu kiểm >= 15 kỳ (bị chặn [-4, +4])
+        for sk in set(sigs):
+            if sk in cal_map:
+                sc += max(-4.0, min(4.0, float(cal_map[sk])))
+
+        item["score"] = int(min(97, max(20, round(sc))))
+        item["signals"] = list(dict.fromkeys(sigs))
+        if extra_tags:
+            cur_tag = item.get("loRoiTag") or ""
+            merged = ([cur_tag] if cur_tag else []) + extra_tags
+            item["loRoiTag"] = " • ".join(merged[:2])
+            if " • " + extra_tags[0] not in item.get("reason", ""):
+                item["reason"] = f"{item.get('reason', '')} • {extra_tags[0]}"
+        adjusted.append(item)
+
+    adjusted.sort(key=lambda x: (x["score"], x["zScore"], x["freqCount"]), reverse=True)
+    return apply_diversity_guard(adjusted, limit=6, max_per_head=2)
+
+
 def analyze_region(
     draws: List[Dict],
     region: str,
@@ -867,6 +1043,8 @@ def analyze_region(
     weights: Optional[Dict[str, float]] = None,
     station: str = "all",
     include_backtest: bool = True,
+    target_date_iso: Optional[str] = None,
+    auto_calibrate_map: Optional[Dict[str, float]] = None,
 ) -> Dict:
     if window_days is None:
         window_days = DEFAULT_REGION_WINDOWS.get(region, 90)
@@ -951,7 +1129,7 @@ def analyze_region(
     structural_signals["scopeStation"] = daily_stations[-1][0]["station"] if daily_stations else "Đài chính" 
     today_vn_iso = dt.datetime.now(VN_TZ).date().isoformat()
     latest_iso = sorted_dates[-1] if sorted_dates else today_vn_iso
-    target_iso = today_vn_iso if latest_iso < today_vn_iso else (dt.date.fromisoformat(latest_iso) + dt.timedelta(days=1)).isoformat()
+    target_iso = target_date_iso or (today_vn_iso if latest_iso < today_vn_iso else (dt.date.fromisoformat(latest_iso) + dt.timedelta(days=1)).isoformat())
     main_dow_info = {"dates": sorted_dates, "target_dow": _js_dow(target_iso)}
     scored_2d = _score_2d_slice(
         daily_t2_lists,
@@ -979,6 +1157,20 @@ def analyze_region(
             item["score"] = int(round((1.0 - alpha) * item["score"] + alpha * o["score"]))
             item["ddScore"] = round((1.0 - alpha) * item["ddScore"] + alpha * o["ddScore"], 1)
         scored_2d.sort(key=lambda x: (x["score"], x["zScore"], x["freqCount"]), reverse=True)
+
+    # Áp dụng Bộ Logic Thích Ứng Theo Từng Miền (v4.4) + Liên thông T-1 + Diversity Guard
+    yest_iso = (dt.date.fromisoformat(target_iso) - dt.timedelta(days=1)).isoformat()
+    yest_records = full_by_date.get(yest_iso, [])
+    prev_records = daily_stations[-1] if daily_stations else []
+    recent_4_records = daily_stations[-4:] if daily_stations else []
+    scored_2d = _apply_region_adaptive_v44(
+        scored_2d,
+        region,
+        prev_records,
+        yest_records,
+        recent_4_records,
+        auto_calibrate_map=auto_calibrate_map,
+    )
 
     today_confidence = compute_period_confidence(
         scored_2d, structural_signals["muteHeads"], structural_signals["muteTails"]

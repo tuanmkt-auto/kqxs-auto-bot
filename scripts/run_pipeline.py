@@ -29,6 +29,7 @@ from crawler import (
     wait_for_region_results,
 )
 from prediction_tracker import (
+    compute_auto_calibrate_bonuses,
     export_predictions_history,
     generate_and_save_morning_predictions,
     grade_predictions_for_date,
@@ -380,7 +381,10 @@ def main() -> None:
     }
     for reg in ("mb", "mn", "mt"):
         draws = load_draws_by_region(conn, reg)
-        payload["regions"][reg] = analyze_region(draws, reg, window_days=region_windows[reg])
+        cal_map = compute_auto_calibrate_bonuses(conn, reg, min_periods=15, days=30)
+        payload["regions"][reg] = analyze_region(
+            draws, reg, window_days=region_windows[reg], auto_calibrate_map=cal_map
+        )
 
     os.makedirs(os.path.dirname(JSON_OUT_PATH), exist_ok=True)
     with open(JSON_OUT_PATH, "w", encoding="utf-8") as f:

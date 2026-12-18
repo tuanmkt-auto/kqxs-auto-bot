@@ -41,6 +41,14 @@ BUCKET_DEFS = [
 SIGNAL_LABELS: Dict[str, str] = {
     "lo_roi": "Lô rơi (ĐB / đa nháy)",
     "cau_lon": "Cầu cặp lộn (AB–BA)",
+    "cau_dbg1": "Cầu ghép ĐB–G1",
+    "kep_giua": "Cầu kẹp giữa (4–6 số)",
+    "tien_lui_db": "Tiến/Lùi ĐB (±1)",
+    "roi_g8": "Rơi Giải Tám (G8)",
+    "yest_mien": "Liên thông T-1 toàn miền",
+    "nong_4_ky": "Nhịp nóng 4 kỳ (≥2 lần)",
+    "kep_bang": "Kép bằng (00–99)",
+    "bong_duong": "Bóng dương ĐB (+5)",
     "dau_cam": "Đầu câm bật lại",
     "duoi_cam": "Đuôi câm bật lại",
     "high_z": "Tần suất cao (Z ≥ +1.0)",
@@ -48,6 +56,31 @@ SIGNAL_LABELS: Dict[str, str] = {
     "high_markov": "Xích Markov mạnh",
     "gan_sau": "Cảnh báo Gan sâu",
 }
+
+
+def compute_auto_calibrate_bonuses(
+    conn: sqlite3.Connection, region: str, min_periods: int = 15, days: int = 30
+) -> Dict[str, float]:
+    """
+    Tự động hiệu chuẩn điểm cộng/trừ theo Lift thực nghiệm 30 ngày của từng miền.
+    Chỉ kích hoạt khi có đủ >= min_periods lượt đài hậu kiểm để tránh nhiễu mẫu nhỏ.
+    """
+    cum = compute_cumulative_stats(conn, region, days=days)
+    if cum.get("scoreAuditPeriods", 0) < min_periods:
+        return {}
+    bonuses: Dict[str, float] = {}
+    for s in cum.get("signalStats") or []:
+        sk = s.get("key")
+        if not sk or sk == "gan_sau" or int(s.get("pool", 0)) < 20:
+            continue
+        lift = float(s.get("lift", 1.0))
+        if lift >= 1.20:
+            bonuses[sk] = 2.5
+        elif lift >= 1.10:
+            bonuses[sk] = 1.5
+        elif 0.0 < lift <= 0.82:
+            bonuses[sk] = -2.5
+    return bonuses
 
 
 def _bucket_key(score: int) -> str:
@@ -199,6 +232,7 @@ def generate_and_save_morning_predictions(
         draws = _load_draws_before(conn, reg, date_iso)
         if not draws:
             continue
+        cal_map = compute_auto_calibrate_bonuses(conn, reg, min_periods=15, days=30)
         station_preds: List[Dict] = []
         for st in stations:
             existing = conn.execute(
@@ -213,7 +247,15 @@ def generate_and_save_morning_predictions(
                     station_preds.append(ex_snap)
                     continue
 
-            res = analyze_region(draws, reg, window_days=windows.get(reg, 180), station=st, include_backtest=False)
+            res = analyze_region(
+                draws,
+                reg,
+                window_days=windows.get(reg, 180),
+                station=st,
+                include_backtest=False,
+                target_date_iso=date_iso,
+                auto_calibrate_map=cal_map,
+            )
             conf = res.get("confidence") or {}
             sig = res.get("structuralSignals") or {}
             scored_all = res.get("top2D") or []
