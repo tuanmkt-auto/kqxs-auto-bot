@@ -819,6 +819,77 @@
             </div>
           </div>
 
+          <!-- Score Calibration & Post-Draw Lift Audit (v4.3) -->
+          <div id="scoreAuditPanel" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-base text-slate-800 flex items-center gap-2">
+                  <i data-lucide="target" class="w-4 h-4 text-sky-500"></i>
+                  <span>Hậu Kiểm Phân Bổ Điểm 100 Số &amp; Tự Học Xác Suất (v4.3)</span>
+                </h3>
+                <p id="scoreAuditSubtitle" class="text-xs text-slate-500">
+                  Soi ngược toàn bộ các số đã xổ vào bảng điểm lúc 07:00 sáng để đo vùng điểm nổ mạnh nhất &amp; hệ số Lift từng tín hiệu.
+                </p>
+              </div>
+              <span id="scoreAuditBadge" class="tai-tag tai-tag-info">Đang đồng bộ hậu kiểm...</span>
+            </div>
+
+            <div id="scoreAuditEmpty" class="tai-empty hidden">
+              <h3>Chưa có kỳ hậu kiểm phân bổ 100 số</h3>
+              <p>Hệ thống tự động khóa bảng điểm 100 số lúc 06:45 sáng và chấm hậu kiểm sau giờ quay (+5 phút) mỗi ngày.</p>
+            </div>
+
+            <div id="scoreAuditContent" class="space-y-4 hidden">
+              <div id="scoreAuditAdviceBox" class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-900 space-y-1"></div>
+
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                <div class="lg:col-span-6 rounded-xl border border-slate-200 p-4 bg-slate-50">
+                  <div class="text-xs font-bold text-slate-700 mb-2">Tỉ Lệ Nổ Thực Tế Theo 4 Vùng Điểm Lúc Sáng (%)</div>
+                  <div class="relative h-56">
+                    <canvas id="scoreBucketChart"></canvas>
+                  </div>
+                </div>
+                <div class="lg:col-span-6 rounded-xl border border-slate-200 overflow-hidden">
+                  <div class="px-3.5 py-2.5 bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-700">
+                    Hệ Số Lift Thực Nghiệm Của Từng Tín Hiệu (30 Ngày)
+                  </div>
+                  <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs border-collapse">
+                      <thead>
+                        <tr class="text-[10px] uppercase text-slate-500 border-b border-slate-200">
+                          <th class="py-2 px-3">Tín hiệu chấm điểm</th>
+                          <th class="py-2 px-2 text-right">Nổ / Tổng</th>
+                          <th class="py-2 px-2 text-right">Tỉ lệ</th>
+                          <th class="py-2 px-3 text-right">Lift</th>
+                        </tr>
+                      </thead>
+                      <tbody id="signalLiftTableBody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <div class="rounded-xl border border-slate-200 overflow-hidden">
+                <div class="px-3.5 py-2.5 bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-700">
+                  Chi Tiết Hậu Kiểm Từng Đài Gần Nhất (Số Trúng Thuộc Điểm &amp; Hạng Nào Lúc Sáng)
+                </div>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left text-xs border-collapse">
+                    <thead>
+                      <tr class="text-[10px] uppercase text-slate-500 border-b border-slate-200">
+                        <th class="py-2 px-3">Ngày &amp; Đài</th>
+                        <th class="py-2 px-3">Số trúng Top 6 (Điểm · Hạng sáng)</th>
+                        <th class="py-2 px-3">Phân bổ toàn bộ số vừa ra</th>
+                        <th class="py-2 px-3 text-right">Điểm / Hạng TB số ra</th>
+                      </tr>
+                    </thead>
+                    <tbody id="scoreAuditRecentBody" class="divide-y divide-slate-100"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <!-- Empirical Logic Analysis Card -->
           <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-5 space-y-3 shadow-md">
             <div class="flex items-center gap-2 text-amber-300 font-bold text-sm">
@@ -2991,6 +3062,7 @@
       renderHeatmap();
       renderMultiDigitTab();
       renderBacktestTab();
+      if (typeof renderScoreAuditPanel === 'function') renderScoreAuditPanel();
       renderHistory3MTab();
       renderCharts();
       renderBotPreview();
@@ -5663,6 +5735,9 @@
         if (typeof renderRoiSimulator === 'function') {
           try { renderRoiSimulator(); } catch {}
         }
+        if (typeof renderScoreAuditPanel === 'function') {
+          try { renderScoreAuditPanel(); } catch {}
+        }
         if (typeof renderVietlott === 'function') {
           try { renderVietlott(0); } catch {}
         }
@@ -5841,13 +5916,132 @@
     renderVietlott(0);
     if (typeof syncSegRegionUI === 'function') syncSegRegionUI();
     lucide.createIcons();
+    // ==================== HẬU KIỂM PHÂN BỔ ĐIỂM 100 SỐ (v4.3) ====================
+    let PREDICTIONS_HISTORY = null;
+    let scoreBucketChartInstance = null;
+
+    function renderScoreAuditPanel() {
+      const emptyEl = document.getElementById('scoreAuditEmpty');
+      const contentEl = document.getElementById('scoreAuditContent');
+      const badgeEl = document.getElementById('scoreAuditBadge');
+      const adviceEl = document.getElementById('scoreAuditAdviceBox');
+      const sigBody = document.getElementById('signalLiftTableBody');
+      const recBody = document.getElementById('scoreAuditRecentBody');
+      if (!emptyEl || !contentEl) return;
+
+      const escA = v => String(v == null ? '' : v).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+      const cum = PREDICTIONS_HISTORY && PREDICTIONS_HISTORY.cumulative ? PREDICTIONS_HISTORY.cumulative[state.region] : null;
+      const recs = (PREDICTIONS_HISTORY && Array.isArray(PREDICTIONS_HISTORY.records))
+        ? PREDICTIONS_HISTORY.records.filter(r => r.region === state.region && r.status === 'GRADED' && r.grade && r.grade.scoreAudit)
+        : [];
+
+      if (!cum || !cum.scoreAuditPeriods || !recs.length) {
+        emptyEl.classList.remove('hidden');
+        contentEl.classList.add('hidden');
+        if (badgeEl) {
+          badgeEl.className = 'tai-tag tai-tag-idle';
+          badgeEl.textContent = 'Chờ dữ liệu hậu kiểm v4.3';
+        }
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      contentEl.classList.remove('hidden');
+      const goodOrder = cum.avgActualRank > 0 && cum.avgActualRank <= 50.5;
+      if (badgeEl) {
+        badgeEl.className = 'tai-tag ' + (goodOrder ? 'tai-tag-ok' : 'tai-tag-warn');
+        badgeEl.textContent = `${cum.scoreAuditPeriods} lượt đài • Hạng TB #${cum.avgActualRank}/100`;
+      }
+
+      if (adviceEl) {
+        const adv = cum.logicAdvice && cum.logicAdvice.length
+          ? cum.logicAdvice.map(line => `<div>• ${escA(line)}</div>`).join('')
+          : '<div>• Đang tích lũy thêm kỳ quay để đề xuất tối ưu trọng số.</div>';
+        adviceEl.innerHTML = `<div class="font-bold mb-1">🧠 Đánh Giá &amp; Đề Xuất Logic Xác Suất (${state.region.toUpperCase()} — Nền ngẫu nhiên ${cum.baseRatePct}%):</div>${adv}`;
+      }
+
+      const ctxB = document.getElementById('scoreBucketChart');
+      if (ctxB && typeof Chart !== 'undefined' && Array.isArray(cum.scoreBuckets)) {
+        if (scoreBucketChartInstance) scoreBucketChartInstance.destroy();
+        const buckets = cum.scoreBuckets;
+        scoreBucketChartInstance = new Chart(ctxB.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: buckets.map(b => b.label),
+            datasets: [
+              {
+                label: 'Tỉ lệ nổ thực tế (%)',
+                data: buckets.map(b => b.hitPct),
+                backgroundColor: buckets.map(b => b.hitPct >= cum.baseRatePct ? '#10b981' : '#64748b'),
+                borderRadius: 6
+              },
+              {
+                label: `Nền ngẫu nhiên (${cum.baseRatePct}%)`,
+                type: 'line',
+                data: buckets.map(() => cum.baseRatePct),
+                borderColor: '#f59e0b',
+                borderDash: [5, 5],
+                pointRadius: 0,
+                fill: false
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { y: { beginAtZero: true, ticks: { callback: v => v + '%' } } }
+          }
+        });
+      }
+
+      if (sigBody && Array.isArray(cum.signalStats)) {
+        sigBody.innerHTML = cum.signalStats.map(s => {
+          const liftCls = s.lift >= 1.15 ? 'text-emerald-600 font-extrabold' : (s.lift > 0 && s.lift <= 0.85 ? 'text-rose-600 font-bold' : 'text-slate-600 font-semibold');
+          return `
+            <tr>
+              <td class="py-2 px-3 font-medium text-slate-800">${escA(s.label)}</td>
+              <td class="py-2 px-2 text-right text-slate-600">${s.hits}/${s.pool}</td>
+              <td class="py-2 px-2 text-right font-semibold text-slate-700">${s.hitPct}%</td>
+              <td class="py-2 px-3 text-right ${liftCls}">${s.pool ? s.lift + 'x' : '—'}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      if (recBody) {
+        recBody.innerHTML = recs.slice(0, 10).map(r => {
+          const g = r.grade;
+          const sa = g.scoreAudit;
+          const hitsHtml = (g.hitItems && g.hitItems.length)
+            ? g.hitItems.map(x => `<span class="inline-block px-1.5 py-0.5 mr-1 mb-1 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">${escA(x.num)}${x.nhay > 1 ? '×' + x.nhay : ''} (${x.score ?? '-'}đ·#${x.rank ?? '-'})</span>`).join('')
+            : '<span class="text-slate-400">Trượt 0/6</span>';
+          const bucketStr = (sa.buckets || []).filter(b => b.pool > 0).map(b => `${b.key}: ${b.hits}/${b.pool}(${b.hitPct}%)`).join(' | ');
+          return `
+            <tr>
+              <td class="py-2 px-3 whitespace-nowrap font-semibold text-slate-800">${escA(isoToDmy(r.date))} • ${escA(r.station)}</td>
+              <td class="py-2 px-3">${hitsHtml}</td>
+              <td class="py-2 px-3 font-mono text-[11px] text-slate-600">${escA(bucketStr)}</td>
+              <td class="py-2 px-3 text-right whitespace-nowrap font-bold text-slate-800">${sa.actualAvgScore}đ • #${sa.actualAvgRank}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
     (async function autoFetchGitHubJson() {
       try {
         if (location.protocol.startsWith('http')) {
-          const res = await fetch('./data/latest_analytics.json', { cache: 'no-store' });
-          if (res.ok) {
+          const [res, resPred] = await Promise.all([
+            fetch('./data/latest_analytics.json', { cache: 'no-store' }),
+            fetch('./data/predictions_history.json', { cache: 'no-store' }).catch(() => null)
+          ]);
+          if (res && res.ok) {
             const payload = await res.json();
             applyExternalPayload(payload);
+          }
+          if (resPred && resPred.ok) {
+            PREDICTIONS_HISTORY = await resPred.json();
+            renderScoreAuditPanel();
           }
         }
       } catch (err) {}

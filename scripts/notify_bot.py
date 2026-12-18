@@ -181,13 +181,25 @@ def format_post_draw_report_html(payload: Dict, regions_filter: Set[str]) -> str
             if nhay > 0:
                 reg_won_st += 1
                 reg_total_nhay += nhay
-                hit_desc = ", ".join(f"{x['num']}(x{x['nhay']})" if x["nhay"] > 1 else x["num"] for x in hit_items)
+                hit_parts = []
+                for x in hit_items:
+                    nh_tag = f"x{x['nhay']}" if x["nhay"] > 1 else ""
+                    sc_tag = f"{x['score']}đ·#{x['rank']}" if x.get("score") is not None else ""
+                    detail = f"({', '.join(p for p in (nh_tag, sc_tag) if p)})" if (nh_tag or sc_tag) else ""
+                    hit_parts.append(f"{x['num']}{detail}")
+                hit_desc = ", ".join(hit_parts)
                 status_str = f"🎯 <b>TRÚNG {u_hits}/{tot_cnt} ({pct}%) — {nhay} nháy:</b> <code>{esc(hit_desc)}</code>"
             else:
                 status_str = f"❌ Trượt 0/{tot_cnt} (0%)"
 
             lines.append(f"• <b>{st_name}</b> ({rec_badge} {conf.get('score', 75)}đ) | ĐB: <code>{esc(g.get('actualDB'))}</code> (Đầu: <code>{esc(g.get('actualHead'))}</code>)")
             lines.append(f"  ↳ Bao Lô: {status_str}")
+            sa = g.get("scoreAudit")
+            if sa and sa.get("buckets"):
+                b_str = " | ".join(f"{b['key']}: {b['hits']}/{b['pool']}({b['hitPct']}%)" for b in sa["buckets"] if b["pool"] > 0)
+                rank_ok = "✅" if sa.get("actualAvgRank", 50.5) <= 50.5 else "⚠️"
+                lines.append(f"  ↳ 📊 <i>Điểm các số vừa ra:</i> <code>{esc(b_str)}</code>")
+                lines.append(f"  ↳ <i>TB số ra:</i> <b>{sa.get('actualAvgScore')}đ</b> (Hạng TB <b>#{sa.get('actualAvgRank')}/100</b> {rank_ok})")
             extras = []
             if g.get("ddHits"):
                 extras.append(f"ĐĐ trúng: {','.join(g['ddHits'])}")
@@ -209,6 +221,9 @@ def format_post_draw_report_html(payload: Dict, regions_filter: Set[str]) -> str
                 f" | Riêng kèo ✅ ≥74đ: <b>{cum['recWon']}/{cum['recTotal']} ({cum['recWinRatePct']}%)</b>"
                 f" | TB trúng dàn: <b>{cum['avgHitRatePct']}%</b>"
             )
+            advice_list = cum.get("logicAdvice") or []
+            if advice_list:
+                lines.append(f"🧠 <i>Đề xuất logic:</i> {esc(' '.join(advice_list[:2]))}")
         lines.append("")
 
     if "vietlott" in regions_filter:

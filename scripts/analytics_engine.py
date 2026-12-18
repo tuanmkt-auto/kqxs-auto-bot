@@ -447,29 +447,45 @@ def _score_2d_slice(
 
         lo_roi_bonus = 0.0
         tags = []
+        sig_flags = []
         if num == last_db_tail:
             lo_roi_bonus += 14.0
             tags.append("Rơi từ ĐB")
+            sig_flags.append("lo_roi")
         elif last_hits >= 2:
             lo_roi_bonus += 12.0
             tags.append(f"Rơi {last_hits} nháy")
+            sig_flags.append("lo_roi")
         elif last_hits == 1 and empirical_repeat_rate >= 0.20:
             lo_roi_bonus += 6.0
             tags.append("Đà rơi 1 kỳ")
+            sig_flags.append("lo_roi")
 
         # Tín hiệu Cặp Lộn Đối Xứng (AB - BA)
         if rev_num != num and (rev_num == last_db_tail or rev_hits >= 2):
             lo_roi_bonus += 7.5
             tags.append(f"Cầu lộn {rev_num}")
+            sig_flags.append("cau_lon")
 
         # Tín hiệu Đầu Câm / Đuôi Câm bật lại
         mute_bonus = 0.0
         if num[0] in mute_head_set:
             mute_bonus += 4.5
             tags.append(f"Đầu {num[0]} câm")
+            sig_flags.append("dau_cam")
         if num[1] in mute_tail_set:
             mute_bonus += 4.5
             tags.append(f"Đuôi {num[1]} câm")
+            sig_flags.append("duoi_cam")
+
+        if z_score >= 1.0:
+            sig_flags.append("high_z")
+        if 0.7 <= ratio <= 1.3:
+            sig_flags.append("good_cycle")
+        if s_markov >= 78.0:
+            sig_flags.append("high_markov")
+        if gap_days >= max(12, avg_gap * 2):
+            sig_flags.append("gan_sau")
 
         s_recent = min(100.0, s_ewma * 0.86 + lo_roi_bonus + mute_bonus)
 
@@ -508,6 +524,11 @@ def _score_2d_slice(
                 "ddScore": dd_score,
                 "recentHits": recent_14_hits[num],
                 "score": final_score,
+                "sFreq": round(s_freq, 1),
+                "sCycle": round(s_cycle, 1),
+                "sCond": round(s_cond_combined, 1),
+                "sRecent": round(s_recent, 1),
+                "signals": sig_flags,
                 "reason": f"Z={z_score:+.2f} ({f_cnt} lần/{num_periods}kỳ) • Markov {mk_pct}% • Gan {gap_days}kỳ (TB {avg_gap}){roi_str}{gan_flag}",
             }
         )
