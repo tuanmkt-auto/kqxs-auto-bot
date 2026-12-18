@@ -54,28 +54,49 @@ jobs:
         id: ctx
         run: |
           EVENT_NAME="${{ github.event_name }}"
+          SCHED_CRON="${{ github.event.schedule }}"
           UTC_HOUR="$(date -u +'%H')"
           if [ "$EVENT_NAME" = "schedule" ]; then
-            if [ "$UTC_HOUR" = "23" ] || [ "$UTC_HOUR" = "00" ]; then
-              MODE="morning"
-              REGIONS="mb,mn,mt,vietlott"
-            elif [ "$UTC_HOUR" = "09" ]; then
-              MODE="post_draw"
-              REGIONS="mn"
-            elif [ "$UTC_HOUR" = "10" ]; then
-              MODE="post_draw"
-              REGIONS="mt"
-            else
-              MODE="post_draw"
-              REGIONS="mb,vietlott"
-            fi
+            case "$SCHED_CRON" in
+              "45 23 * * *")
+                MODE="morning"
+                REGIONS="mb,mn,mt,vietlott"
+                ;;
+              "35 9 * * *")
+                MODE="post_draw"
+                REGIONS="mn"
+                ;;
+              "35 10 * * *")
+                MODE="post_draw"
+                REGIONS="mt"
+                ;;
+              "30 11 * * *")
+                MODE="post_draw"
+                REGIONS="mb,vietlott"
+                ;;
+              *)
+                if [ "$UTC_HOUR" = "23" ] || [ "$UTC_HOUR" = "00" ]; then
+                  MODE="morning"
+                  REGIONS="mb,mn,mt,vietlott"
+                elif [ "$UTC_HOUR" = "09" ]; then
+                  MODE="post_draw"
+                  REGIONS="mn"
+                elif [ "$UTC_HOUR" = "10" ]; then
+                  MODE="post_draw"
+                  REGIONS="mt"
+                else
+                  MODE="post_draw"
+                  REGIONS="mb,vietlott"
+                fi
+                ;;
+            esac
           else
             MODE="${{ github.event.inputs.mode || 'post_draw' }}"
             REGIONS="${{ github.event.inputs.regions || 'mb,mn,mt,vietlott' }}"
           fi
           echo "mode=$MODE" >> "$GITHUB_OUTPUT"
           echo "regions=$REGIONS" >> "$GITHUB_OUTPUT"
-          echo "Chạy chế độ: $MODE | Miền: $REGIONS (UTC hour=$UTC_HOUR)"
+          echo "Chạy chế độ: $MODE | Miền: $REGIONS (cron='$SCHED_CRON', UTC hour=$UTC_HOUR)"
 
       - name: Run Crawler, Morning Snapshot & Post-Draw Grading v4.2
         run: |

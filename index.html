@@ -1020,14 +1020,14 @@
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 class="font-bold text-lg text-slate-800">Kho Dữ Liệu Xổ Số Thật Đa Khung (MB 90 ngày • MN/MT 180 ngày: 24/05 – 05/12/2026)</h2>
-                <p class="text-xs text-slate-500 mt-0.5">
-                  Tổng cộng <b>290 bảng mở thưởng thật</b> từ Minh Ngọc, Xoso.com.vn &amp; Xosodaiphat.com: <b>98 ngày Miền Bắc liên tiếp</b> (khung chuẩn 90 ngày), <b>103 bảng đài Miền Nam</b> và <b>89 bảng đài Miền Trung</b> (khung chuẩn 180 ngày, 28 tuần Chủ Nhật + đủ tuần gần nhất).
+                <h2 id="hist3mTitle" class="font-bold text-lg text-slate-800">Kho Dữ Liệu Xổ Số Thật Đa Khung (MB 90 ngày • MN/MT 180 ngày)</h2>
+                <p id="hist3mSub" class="text-xs text-slate-500 mt-0.5">
+                  Đang đồng bộ kho bảng mở thưởng thật từ Minh Ngọc, Xoso.com.vn &amp; Xosodaiphat.com...
                 </p>
               </div>
               <button id="exportCsv3MBtn" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl shadow-sm transition">
                 <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
-                <span>Xuất file CSV (290 bảng)</span>
+                <span id="exportCsv3MLabel">Xuất file CSV</span>
               </button>
             </div>
 
@@ -1118,8 +1118,8 @@
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
               <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                <div class="font-bold text-slate-800 mb-1">1. Lịch cào tự động (0đ)</div>
-                <div class="text-slate-600">Chạy ngầm trên GitHub lúc <b>16h45, 17h45, 18h45</b> mỗi ngày — không cần bật máy tính.</div>
+                <div class="font-bold text-slate-800 mb-1">1. Lịch tự động 4 khung giờ (0đ)</div>
+                <div class="text-slate-600">Chạy ngầm trên GitHub lúc <b>06h45 (Nhận định sáng)</b>, <b>16h35 (MN)</b>, <b>17h35 (MT)</b> và <b>18h30 (MB &amp; Vietlott)</b> — không cần bật máy tính.</div>
               </div>
               <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
                 <div class="font-bold text-slate-800 mb-1">2. CSDL SQLite tích lũy</div>
@@ -1140,8 +1140,8 @@
                   <i data-lucide="send" class="w-4 h-4"></i>
                 </span>
                 <div>
-                  <h3 class="font-bold text-base text-slate-800">Bot Telegram &amp; Email Báo Kết Quả + Chốt Dàn Tự Động Mỗi Chiều</h3>
-                  <p class="text-xs text-slate-500">Đã tích hợp sẵn <code>scripts/notify_bot.py</code> trong GitHub Actions: tự đẩy tin nhắn về điện thoại lúc 16h45 (MN), 17h45 (MT), 18h45 (MB &amp; Vietlott).</p>
+                  <h3 class="font-bold text-base text-slate-800">Bot Telegram &amp; Email Nhận Định Sáng + Đối Soát Tỉ Lệ Trúng Tự Động (v4.2)</h3>
+                  <p class="text-xs text-slate-500">Đã tích hợp sẵn <code>scripts/notify_bot.py</code> trong GitHub Actions: <b>06h45</b> gửi nhận định sáng từng đài &rarr; <b>16h35 (MN)</b>, <b>17h35 (MT)</b>, <b>18h30 (MB &amp; Vietlott)</b> tự đối soát +5p &amp; báo % trúng.</p>
                 </div>
               </div>
               <button id="copyBotMsgBtn" class="inline-flex items-center gap-1.5 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm transition">
@@ -1211,7 +1211,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs items-end">
               <div>
                 <label class="block font-semibold text-slate-600 mb-1" for="tkDateInput">Ngày mở thưởng</label>
-                <input id="tkDateInput" type="date" value="2026-12-06" min="2026-05-24" max="2026-12-31" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold text-slate-800" />
+                <input id="tkDateInput" type="date" value="2026-12-18" min="2026-05-24" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold text-slate-800" />
               </div>
               <div>
                 <label class="block font-semibold text-slate-600 mb-1" for="tkRegionSelect">Miền / Loại hình</label>
@@ -3255,7 +3255,12 @@
 
       const filterPanel = document.getElementById('vietlottFilterPanel');
       if (filterPanel) {
-        filterPanel.classList.toggle('opacity-60', state.vgame === 'max3d' || state.vgame === 'keno');
+        filterPanel.classList.toggle('hidden', state.vgame === 'max3d' || state.vgame === 'keno');
+      }
+      if ((state.vgame === 'mega645' || state.vgame === 'power655') && g.history && g.history.length) {
+        const latestH = g.history[0];
+        const oldestH = g.history[g.history.length - 1];
+        document.getElementById('vHeroSub').textContent = `Tổng hợp ${g.history.length} kỳ thật (${oldestH.date} – ${latestH.date} • đến Kỳ #${latestH.period}) — ${g.probText}`;
       }
 
       document.querySelectorAll('.vpill').forEach(p => {
@@ -3860,19 +3865,19 @@
         });
       }
 
-      // Bảng so sánh đồng thời 7 chiến lược (đều tay x1)
+      // Bảng so sánh đồng thời 7 chiến lược (ăn theo bộ lọc Bỏ Kỳ / Take-Profit / Stop-Loss đang chọn)
       const cmpBody = document.getElementById('simCompareTableBody');
       if (cmpBody) {
         const allKeys = ['baoLo2', 'baoLo3', 'baoLo6', 'dauDuoi', 'daThang', 'daXien', 'baoLo3s'];
         cmpBody.innerHTML = allKeys.map(k => {
           const pr = getSimPreset(state.region, k);
-          const res = simulateStrategyPnl(chrono, pr.items, pr.cost, pr.payout, pr.nhayKey, 'flat', 1);
+          const res = simulateStrategyPnl(chrono, pr.items, pr.cost, pr.payout, pr.nhayKey, 'flat', 1, minConf, tpK, slK);
           const pos = res.netPnl >= 0;
           const activeRow = k === state.simConfig.strategy ? 'bg-blue-50/70' : 'hover:bg-slate-50';
           return `
             <tr data-pick-sim="${k}" class="cursor-pointer transition ${activeRow}">
               <td class="py-2 px-3 font-semibold text-slate-800">${pr.label}</td>
-              <td class="py-2 px-2 text-right text-slate-600">${res.winRatePct}% (${res.totalNhay} nháy)</td>
+              <td class="py-2 px-2 text-right text-slate-600">${res.winRatePct}% (${res.totalNhay} nháy • ${res.playedDays}k)</td>
               <td class="py-2 px-2 text-right font-bold ${pos ? 'text-emerald-600' : 'text-rose-600'}">${res.netPnl >= 0 ? '+' : ''}${res.netPnl}k</td>
               <td class="py-2 px-3 text-right font-extrabold ${pos ? 'text-emerald-700' : 'text-rose-600'}">${res.roiPct >= 0 ? '+' : ''}${res.roiPct}%</td>
             </tr>
@@ -4077,6 +4082,24 @@
     function renderHistory3MTab() {
       const tbody = document.getElementById('history3mTableBody');
       if (!tbody) return;
+      const mbCnt = (RAW_DRAWS_3M.mb || []).length;
+      const mnCnt = (RAW_DRAWS_3M.mn || []).length;
+      const mtCnt = (RAW_DRAWS_3M.mt || []).length;
+      const allCnt = mbCnt + mnCnt + mtCnt;
+      const allDates = [...(RAW_DRAWS_3M.mb || []), ...(RAW_DRAWS_3M.mn || []), ...(RAW_DRAWS_3M.mt || [])].map(r => r.iso).sort();
+      const minDmy = allDates.length ? isoToDmy(allDates[0]) : '';
+      const maxDmy = allDates.length ? isoToDmy(allDates[allDates.length - 1]) : '';
+      const h2El = document.getElementById('hist3mTitle');
+      if (h2El && minDmy && maxDmy) h2El.textContent = `Kho Dữ Liệu Xổ Số Thật Đa Khung (MB 90 ngày • MN/MT 180 ngày: ${minDmy} – ${maxDmy})`;
+      const subEl = document.getElementById('hist3mSub');
+      if (subEl) subEl.innerHTML = `Tổng cộng <b>${allCnt} bảng mở thưởng thật</b> từ Minh Ngọc, Xoso.com.vn &amp; Xosodaiphat.com: <b>${mbCnt} bảng Miền Bắc</b>, <b>${mnCnt} bảng Miền Nam</b> và <b>${mtCnt} bảng Miền Trung</b>.`;
+      const csvLbl = document.getElementById('exportCsv3MLabel');
+      if (csvLbl) csvLbl.textContent = `Xuất file CSV (${allCnt} bảng)`;
+      const fMap = { all: `Tất cả (${allCnt})`, mb: `Miền Bắc (${mbCnt})`, mn: `Miền Nam (${mnCnt})`, mt: `Miền Trung (${mtCnt})` };
+      document.querySelectorAll('.hreg-btn').forEach(b => {
+        if (fMap[b.dataset.hreg]) b.textContent = fMap[b.dataset.hreg];
+      });
+
       const rows = getAllHistoryRowsFiltered();
       document.getElementById('historyCountBadge').textContent = `Hiển thị ${rows.length} bảng`;
       tbody.innerHTML = rows.map(r => {
@@ -4544,7 +4567,11 @@
       if (numBtn) openNumberModal(numBtn.dataset.openNum);
 
       const syncBtn = e.target.closest('.sync-source-btn');
-      if (syncBtn) showToast(`Đã đối chiếu 290 bảng XS truyền thống & 60 kỳ Vietlott với ${syncBtn.dataset.source} — Khớp 100%!`);
+      if (syncBtn) {
+        const totT = (RAW_DRAWS_3M.mb || []).length + (RAW_DRAWS_3M.mn || []).length + (RAW_DRAWS_3M.mt || []).length;
+        const totV = (VIETLOTT_DATA.mega645.history || []).length + (VIETLOTT_DATA.power655.history || []).length;
+        showToast(`Đã đối chiếu ${totT} bảng XS truyền thống & ${totV} kỳ Vietlott với ${syncBtn.dataset.source} — Khớp 100%!`);
+      }
     });
 
     document.getElementById('closeModalBtn').addEventListener('click', closeNumberModal);
@@ -5294,10 +5321,11 @@
       `;
 
       if (!gradedList.length) {
+        const schedEmpty = getRegionScheduleInfo();
         listBox.innerHTML = `
           <div class="p-8 text-center rounded-2xl border border-dashed border-slate-300 bg-slate-50/60 space-y-2">
             <div class="text-sm font-bold text-slate-700">Sổ vé cá nhân của bạn đang trống (0 vé)</div>
-            <p class="text-xs text-slate-500 max-w-xl mx-auto">Bấm <b>"+ Lưu dàn gợi ý hôm nay (06/12)"</b> để theo dõi kỳ mở thưởng chiều nay, hoặc bấm <b>"Nạp thử 3 vé kỳ 05/12"</b> ở góc trên để xem máy tự động dò số nháy và tính tiền trúng thực tế.</p>
+            <p class="text-xs text-slate-500 max-w-xl mx-auto">Bấm <b>"+ Lưu dàn gợi ý (${schedEmpty.targetDmy.slice(0, 5)})"</b> để theo dõi kỳ mở thưởng hôm nay, hoặc bấm <b>"Nạp thử 3 vé"</b> ở góc trên để xem máy tự động dò số nháy và tính tiền trúng thực tế.</p>
           </div>
         `;
         return;

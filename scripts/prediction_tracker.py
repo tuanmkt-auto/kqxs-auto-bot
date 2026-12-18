@@ -20,6 +20,7 @@ from analytics_engine import (
     extract_tails_from_prizes,
     generate_vietlott_wheel,
 )
+from crawler import VN_TZ, vn_today
 from schedule_config import (
     get_stations_for_date,
     get_vietlott_games_for_date,
@@ -291,7 +292,7 @@ def _grade_vietlott_game(snap: Dict, actual_balls: List[str], bonus_ball: str, j
 
 def compute_cumulative_stats(conn: sqlite3.Connection, region: str, days: int = 30) -> Dict:
     """Tính tỉ lệ % trúng tích lũy theo từng miền & từng đài từ bảng daily_predictions đã chấm."""
-    cutoff_iso = (dt.date.today() - dt.timedelta(days=days)).isoformat()
+    cutoff_iso = (vn_today() - dt.timedelta(days=days)).isoformat()
     rows = conn.execute(
         """
         SELECT pred_date, station, recommend_bet, grade_json
@@ -450,7 +451,7 @@ def grade_predictions_for_date(
 
 
 def export_predictions_history(conn: sqlite3.Connection, out_path: str, limit_days: int = 60) -> int:
-    cutoff_iso = (dt.date.today() - dt.timedelta(days=limit_days)).isoformat()
+    cutoff_iso = (vn_today() - dt.timedelta(days=limit_days)).isoformat()
     rows = conn.execute(
         """
         SELECT pred_date, region, station, confidence_score, recommend_bet, payload_json, status, grade_json

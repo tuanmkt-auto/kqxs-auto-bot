@@ -211,6 +211,7 @@
 }
 
 :root:not(.light) .tai-view .bg-blue-50,
+:root:not(.light) .tai-view .bg-blue-50\/70,
 :root:not(.light) .tai-view .bg-indigo-50,
 :root:not(.light) .tai-view .bg-indigo-50\/60,
 :root:not(.light) .tai-view .bg-indigo-50\/80,
@@ -234,13 +235,16 @@
 
 :root:not(.light) .tai-view .border-blue-100,
 :root:not(.light) .tai-view .border-blue-200,
+:root:not(.light) .tai-view .border-blue-300,
+:root:not(.light) .tai-view .border-blue-400,
 :root:not(.light) .tai-view .border-indigo-200,
 :root:not(.light) .tai-view .border-indigo-300,
 :root:not(.light) .tai-modal .border-blue-100 {
-  border-color: color-mix(in srgb, var(--info) 40%, transparent) !important;
+  border-color: color-mix(in srgb, var(--info) 45%, transparent) !important;
 }
 
 :root:not(.light) .tai-view .bg-amber-50,
+:root:not(.light) .tai-view .bg-amber-50\/60,
 :root:not(.light) .tai-view .bg-amber-50\/70,
 :root:not(.light) .tai-view .bg-amber-100,
 :root:not(.light) .tai-view .bg-amber-100\/70,
@@ -252,6 +256,7 @@
 :root:not(.light) .tai-view .text-amber-700,
 :root:not(.light) .tai-view .text-amber-800,
 :root:not(.light) .tai-view .text-amber-900,
+:root:not(.light) .tai-view .text-amber-950,
 :root:not(.light) .tai-modal .text-amber-700,
 :root:not(.light) .tai-modal .text-amber-900 {
   color: var(--warn) !important;
@@ -259,8 +264,9 @@
 
 :root:not(.light) .tai-view .border-amber-200,
 :root:not(.light) .tai-view .border-amber-300,
+:root:not(.light) .tai-view .border-amber-400,
 :root:not(.light) .tai-modal .border-amber-100 {
-  border-color: color-mix(in srgb, var(--warn) 40%, transparent) !important;
+  border-color: color-mix(in srgb, var(--warn) 45%, transparent) !important;
 }
 
 :root:not(.light) .tai-view .bg-rose-50,
@@ -277,19 +283,33 @@
 }
 
 :root:not(.light) .tai-view .border-rose-200,
-:root:not(.light) .tai-view .border-rose-300 {
-  border-color: color-mix(in srgb, var(--danger) 42%, transparent) !important;
+:root:not(.light) .tai-view .border-rose-300,
+:root:not(.light) .tai-view .border-rose-400 {
+  border-color: color-mix(in srgb, var(--danger) 45%, transparent) !important;
 }
 
 :root:not(.light) .tai-view .bg-purple-50,
+:root:not(.light) .tai-view .bg-purple-50\/70,
 :root:not(.light) .tai-view .bg-purple-100 {
   background-color: #1f1b3a !important;
 }
 
+:root:not(.light) .tai-view .border-purple-300,
+:root:not(.light) .tai-view .border-purple-400 {
+  border-color: rgba(196, 181, 253, 0.45) !important;
+}
+
 :root:not(.light) .tai-view .text-purple-600,
 :root:not(.light) .tai-view .text-purple-700,
+:root:not(.light) .tai-view .text-purple-800,
 :root:not(.light) .tai-modal .text-purple-700 {
   color: #c4b5fd !important;
+}
+
+/* Giữ badge trạng thái trên 1 dòng gọn gàng ở Tab Nguồn */
+.tai-shell .tai-view #tab-sources .rounded-full {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 /* Giữ màu sắc sắc nét cho các chip số trong Hero Banner trên cả Dark & Light */
