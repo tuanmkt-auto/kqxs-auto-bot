@@ -58,70 +58,36 @@
 
       <div class="tai-scroll">
         <nav id="nav" aria-label="Điều hướng chính">
-          <span class="tai-cap">XS Truyền Thống (3 Miền)</span>
-          <button type="button" data-tab="overview" data-title="Gợi ý Hôm nay" data-desc="Chấm điểm đa biến, Độ Hội Tụ, Cầu nâng cao &amp; Đề xuất hôm nay" class="nav-btn active" aria-current="page">
+          <span class="tai-cap">Bảng Điều Khiển</span>
+          <button type="button" data-tab="overview" data-title="Hôm nay" data-desc="Quyết định vào kèo, Top số chốt nhanh &amp; Tín hiệu cầu hôm nay" class="nav-btn active" aria-current="page">
             <i data-lucide="sparkles" class="tai-ico"></i>
-            <span>Gợi ý Hôm nay</span>
+            <span>Hôm nay</span>
           </button>
-          <button type="button" data-tab="overview" data-region="mb" data-title="Miền Bắc" data-desc="Phân tích chuyên sâu Miền Bắc (khung chuẩn 90 ngày)" class="nav-btn">
-            <i data-lucide="map-pin" class="tai-ico"></i>
-            <span>Miền Bắc</span>
-          </button>
-          <button type="button" data-tab="overview" data-region="mn" data-title="Miền Nam" data-desc="Phân tích chuyên sâu Miền Nam &amp; tương quan chéo đài (180 ngày)" class="nav-btn">
-            <i data-lucide="sun" class="tai-ico"></i>
-            <span>Miền Nam</span>
-          </button>
-          <button type="button" data-tab="overview" data-region="mt" data-title="Miền Trung" data-desc="Phân tích chuyên sâu Miền Trung &amp; lịch quay theo thứ (180 ngày)" class="nav-btn">
-            <i data-lucide="compass" class="tai-ico"></i>
-            <span>Miền Trung</span>
-          </button>
-          <button type="button" data-tab="heatmap" data-title="Bảng nhiệt 00–99" data-desc="Toàn cảnh 100 con số 00–99 theo dải màu Nóng / Lạnh" class="nav-btn">
+          <button type="button" data-tab="heatmap" data-explore="1" data-title="Bản đồ &amp; 3–4 Số" data-desc="Bản đồ nhiệt 00–99, chiến lược 3–4 càng &amp; 4 dạng đặc biệt" class="nav-btn">
             <i data-lucide="grid-3x3" class="tai-ico"></i>
-            <span>Bảng nhiệt 00–99</span>
+            <span>Bản đồ &amp; 3–4 Số</span>
           </button>
-          <button type="button" data-tab="multiDigit" data-title="Phân tích 3 số &amp; 4 số" data-desc="Chiến lược ghép 3 càng, 4 càng &amp; thống kê dạng Tam Hoa, Tứ Quý" class="nav-btn">
-            <i data-lucide="layers" class="tai-ico"></i>
-            <span>Phân tích 3 số &amp; 4 số</span>
-          </button>
-          <button type="button" data-tab="backtest" data-title="Kiểm chứng Backtest &amp; ROI" data-desc="Đối chiếu Walk-Forward (0% rò rỉ) &amp; giả lập Quản trị vốn P&amp;L" class="nav-btn">
+          <button type="button" data-tab="backtest" data-title="Kiểm chứng &amp; Hậu kiểm" data-desc="Hậu kiểm phân bổ điểm 100 số v4.3, Giả lập vốn ROI &amp; Soi kỳ thật" class="nav-btn">
             <i data-lucide="history" class="tai-ico"></i>
-            <span>Kiểm chứng (Backtest)</span>
+            <span>Kiểm chứng &amp; Hậu kiểm</span>
           </button>
-          <button type="button" data-tab="tickets" data-title="Sổ Vé &amp; Tự Chấm KQ" data-desc="Lưu vé cá nhân, tự động dò đa nháy và tính lãi/lỗ thực tế" class="nav-btn" style="justify-content:space-between;">
-            <span style="display:flex;align-items:center;gap:0.65em;"><i data-lucide="ticket-check" class="tai-ico"></i><span>Sổ Vé &amp; Tự Chấm KQ</span></span>
+          <button type="button" data-tab="tickets" data-title="Sổ Vé Cá Nhân" data-desc="Lưu vé cá nhân, tự động dò đa nháy và tính lãi/lỗ thực tế" class="nav-btn" style="justify-content:space-between;">
+            <span style="display:flex;align-items:center;gap:0.65em;"><i data-lucide="ticket-check" class="tai-ico"></i><span>Sổ Vé Cá Nhân</span></span>
             <span id="myTicketsCountBadge" class="tai-tag tai-tag-warn" style="font-size:0.74em;padding:0.12em 0.5em;">0 vé</span>
           </button>
-
-          <span class="tai-cap">Vietlott Điện Toán</span>
-          <button type="button" data-tab="vietlott" data-vgame="mega645" data-title="Vietlott Mega 6/45" data-desc="Phân tích bóng nóng/lạnh &amp; Bao số rút gọn (Abbreviated Wheeling)" class="nav-btn" style="justify-content:space-between;">
-            <span style="display:flex;align-items:center;gap:0.65em;"><i data-lucide="circle-dot" class="tai-ico"></i><span>Mega 6/45</span></span>
+          <button type="button" data-tab="vietlott" data-vgame="mega645" data-title="Vietlott Điện Toán" data-desc="Mega 6/45, Power 6/55, Bao số rút gọn (Wheeling), Max 3D &amp; Keno" class="nav-btn" style="justify-content:space-between;">
+            <span style="display:flex;align-items:center;gap:0.65em;"><i data-lucide="circle-dot" class="tai-ico"></i><span>Vietlott</span></span>
             <span id="sideMegaJp" class="tai-tag tai-tag-danger" style="font-size:0.72em;padding:0.12em 0.48em;">6/45</span>
           </button>
-          <button type="button" data-tab="vietlott" data-vgame="power655" data-title="Vietlott Power 6/55" data-desc="Phân tích bóng nóng/lạnh &amp; Bao số rút gọn Power 6/55" class="nav-btn" style="justify-content:space-between;">
-            <span style="display:flex;align-items:center;gap:0.65em;"><i data-lucide="flame" class="tai-ico"></i><span>Power 6/55</span></span>
-            <span id="sidePowerJp" class="tai-tag tai-tag-warn" style="font-size:0.72em;padding:0.12em 0.48em;">6/55</span>
-          </button>
-          <button type="button" data-tab="vietlott" data-vgame="max3d" data-title="Vietlott Max 3D / 3D Pro" data-desc="Thống kê bộ số Max 3D và gợi ý đảo số tối ưu" class="nav-btn">
-            <i data-lucide="box" class="tai-ico"></i>
-            <span>Max 3D / 3D Pro</span>
-          </button>
-          <button type="button" data-tab="vietlott" data-vgame="keno" data-title="Vietlott Keno 10 phút" data-desc="Thống kê nhanh Chẵn–Lẻ, Lớn–Nhỏ cho kỳ Keno" class="nav-btn" style="justify-content:space-between;">
-            <span style="display:flex;align-items:center;gap:0.65em;"><i data-lucide="zap" class="tai-ico"></i><span>Keno 10 phút</span></span>
-            <span class="tai-tag tai-tag-ok" style="font-size:0.72em;padding:0.12em 0.48em;">Live</span>
-          </button>
 
-          <span class="tai-cap">Hệ Thống &amp; Hướng Dẫn</span>
+          <span class="tai-cap">Dữ Liệu &amp; Hệ Thống</span>
           <button type="button" data-tab="history3m" data-title="Kho Dữ Liệu Thật" data-desc="Tra cứu bảng KQXS thật 90–180 ngày &amp; xuất CSV" class="nav-btn">
             <i data-lucide="table-2" class="tai-ico"></i>
-            <span>Kho dữ liệu 90–180d</span>
+            <span>Kho dữ liệu</span>
           </button>
-          <button type="button" data-tab="sources" data-title="Nguồn Dữ Liệu &amp; Bot Telegram" data-desc="Đối chiếu 3 nguồn, lịch GitHub Actions 4 khung giờ &amp; Bot Telegram" class="nav-btn">
+          <button type="button" data-tab="sources" data-title="Nguồn &amp; Bot Telegram" data-desc="Đối chiếu 3 nguồn, lịch GitHub Actions 4 khung giờ &amp; Bot Telegram" class="nav-btn">
             <i data-lucide="database" class="tai-ico"></i>
             <span>Nguồn &amp; Bot Telegram</span>
-          </button>
-          <button type="button" data-a="settings" class="tai-btn">
-            <i data-lucide="sliders" class="tai-ico"></i>
-            <span>Cài đặt hiển thị</span>
           </button>
           <a href="huong-dan.html" class="tai-btn" style="text-decoration:none;">
             <i data-lucide="book-open" class="tai-ico"></i>
@@ -144,31 +110,23 @@
 
     <!-- Right Main Workspace -->
     <main id="main" class="tai-main">
-      <!-- Top Header (~62px) -->
+      <!-- Top Header (1 dòng gọn chuẩn 62px) -->
       <header class="tai-topbar">
         <button type="button" data-a="menu" aria-label="Đóng mở menu" aria-controls="aside" aria-expanded="true" id="toggleMenuBtn" class="tai-btn">☰</button>
         <div id="crumb" class="tai-crumb">
-          <span class="tai-prod-pill">Auto · v4.2</span>
-          <span>KQXS Analytics &nbsp;/&nbsp; <span id="crumbPageLabel">Gợi ý Hôm nay</span></span>
+          <span class="tai-prod-pill">Auto · v4.3</span>
+          <span>KQXS Analytics &nbsp;/&nbsp; <span id="crumbPageLabel">Hôm nay</span></span>
         </div>
 
         <div class="tai-topbar-tools">
-          <span id="topDateLabel" class="tai-tag tai-tag-idle">Đang đồng bộ ngày...</span>
           <span id="countdownLabel" class="tai-tag tai-tag-info">Mở thưởng sau: <b id="countdownTimer">--:--:--</b></span>
-          <select id="regionSelect" aria-label="Chọn miền">
+          <select id="regionSelect" class="hidden" aria-hidden="true">
             <option value="mb">Miền Bắc</option>
             <option value="mn">Miền Nam</option>
             <option value="mt">Miền Trung</option>
           </select>
           <select id="stationSelect" aria-label="Chọn đài">
             <option value="all">Tất cả đài (Toàn miền)</option>
-          </select>
-          <select id="windowSelect" aria-label="Chọn khung ngày">
-            <option value="30">30 ngày</option>
-            <option value="60">60 ngày</option>
-            <option value="90" selected>90 ngày (MB)</option>
-            <option value="180">180 ngày (MN/MT)</option>
-            <option value="200">Toàn kho</option>
           </select>
           <button id="recalcBtn" type="button" class="tai-btn tai-btn-primary">
             <i data-lucide="refresh-cw" style="width:1em;height:1em;"></i>
@@ -178,17 +136,26 @@
       </header>
 
       <!-- Workspace Content -->
-      <article id="view" class="tai-view space-y-6">
+      <article id="view" class="tai-view space-y-5">
         <div class="tai-pagehead">
           <div>
-            <h1 id="pageTitle">Gợi ý Hôm nay</h1>
-            <p id="pageDesc">Chấm điểm đa biến, Độ Hội Tụ, Cầu nâng cao &amp; Đề xuất hôm nay</p>
+            <div style="display:flex;align-items:center;gap:0.65em;flex-wrap:wrap;">
+              <h1 id="pageTitle" style="margin:0;">Hôm nay</h1>
+              <span id="topDateLabel" class="tai-tag tai-tag-idle" style="font-size:0.82em;">Đang đồng bộ ngày...</span>
+            </div>
+            <p id="pageDesc" style="margin-top:0.25em;">Quyết định vào kèo, Top số chốt nhanh &amp; Tín hiệu cầu hôm nay</p>
           </div>
           <div class="tai-seg" role="group" aria-label="Chuyển nhanh miền">
             <button type="button" class="tai-btn" data-seg-region="mb" aria-pressed="true">Miền Bắc</button>
             <button type="button" class="tai-btn" data-seg-region="mn" aria-pressed="false">Miền Nam</button>
             <button type="button" class="tai-btn" data-seg-region="mt" aria-pressed="false">Miền Trung</button>
           </div>
+        </div>
+
+        <!-- Thanh chuyển nhanh cho nhóm Bản đồ & 3–4 Số -->
+        <div id="exploreSubBar" class="tai-subtabs hidden" role="tablist" aria-label="Chế độ phân tích sâu">
+          <button type="button" class="tai-subtab active" data-explore-tab="heatmap">Bản đồ nhiệt 00–99</button>
+          <button type="button" class="tai-subtab" data-explore-tab="multiDigit">Phân tích 3–4 Số &amp; Dạng Đặc Biệt</button>
         </div>
 
         <!-- TAB 1: OVERVIEW (AUTO-OPEN TODAY'S SUGGESTIONS) -->
@@ -306,6 +273,14 @@
             </div>
           </div>
 
+          <!-- Tầng 2: 3 Sub-tab tinh gọn cho trang Hôm nay -->
+          <div id="ovSubTabs" class="tai-subtabs" role="tablist" aria-label="Nhóm phân tích hôm nay">
+            <button type="button" class="tai-subtab active" data-ov-sub="signals">Tín hiệu Cầu &amp; Lọc</button>
+            <button type="button" class="tai-subtab" data-ov-sub="scoring">Bảng điểm &amp; Trọng số</button>
+            <button type="button" class="tai-subtab" data-ov-sub="charts">Bao Đảo &amp; Biểu đồ</button>
+          </div>
+
+          <div id="ov-sub-signals" class="ov-subpanel space-y-5">
           <!-- Advanced Structural Signals & Cross-Station Matrix (v4.0) -->
           <div id="advancedSignalsPanel" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -315,7 +290,7 @@
                 </span>
                 <div>
                   <h3 class="font-bold text-sm text-slate-800">Tín Hiệu Cầu Nâng Cao &amp; Tương Quan Chéo Đài (v4.0)</h3>
-                  <p class="text-[11px] text-slate-500">Tự động quét Đầu/Đuôi câm bật lại, Cầu cặp lộn đối xứng AB–BA, Chu kỳ Tổng ĐB &amp; Ma trận kéo chéo 2 đài cùng ngày.</p>
+                  <p class="text-[11px] text-slate-500">Đầu/Đuôi câm, Cầu cặp lộn AB–BA, Chu kỳ Tổng ĐB &amp; Ma trận chéo 2 đài.</p>
                 </div>
               </div>
               <span id="noBetAdviceBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Khuyến nghị: Đủ chuẩn vào kèo</span>
@@ -328,24 +303,34 @@
             </div>
           </div>
 
-          <!-- Manual Filter Panel (XS Truyền Thống) -->
-          <div id="tradFilterPanel" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
+          <!-- Manual Filter Panel (Gập mở gọn gàng + Khung ngày) -->
+          <div id="tradFilterPanel" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
+              <button type="button" id="tradFilterToggleBtn" class="flex items-center gap-2 text-left" aria-expanded="false">
                 <span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
                   <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
                 </span>
                 <div>
-                  <h3 class="font-bold text-sm text-slate-800">Bộ Lọc Chỉnh Tay (XS Truyền Thống)</h3>
-                  <p class="text-[11px] text-slate-500">Khóa số ưu tiên, loại số không đánh, lọc Đầu/Đuôi &amp; ẩn lô gan sâu — cập nhật dàn số ngay lập tức.</p>
+                  <h3 class="font-bold text-sm text-slate-800">Bộ Lọc Chỉnh Tay &amp; Khung Ngày <span id="tradFilterChevron" class="text-xs text-slate-400">▸ Mở lọc</span></h3>
+                  <p class="text-[11px] text-slate-500">Khóa/loại số, lọc Đầu–Đuôi, ẩn lô gan sâu hoặc đổi khung 30–180 ngày.</p>
                 </div>
-              </div>
+              </button>
               <div class="flex items-center gap-2">
-                <span id="tradFilterSummary" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">Đang hiển thị 100/100 số</span>
+                <span id="tradFilterSummary" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">100/100 số</span>
                 <button id="tradFilterResetBtn" class="text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-lg transition">Đặt lại</button>
               </div>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+            <div id="tradFilterBody" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 text-xs pt-2 border-t border-slate-200">
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1" for="windowSelect">Khung dữ liệu</label>
+                <select id="windowSelect" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50">
+                  <option value="30">30 ngày</option>
+                  <option value="60">60 ngày</option>
+                  <option value="90" selected>90 ngày (Chuẩn MB)</option>
+                  <option value="180">180 ngày (Chuẩn MN/MT)</option>
+                  <option value="200">Toàn kho</option>
+                </select>
+              </div>
               <div>
                 <label class="block font-semibold text-slate-600 mb-1" for="tradIncludeInput">Khóa số ưu tiên</label>
                 <input id="tradIncludeInput" type="text" placeholder="VD: 14, 65, 93" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
@@ -387,6 +372,9 @@
             </div>
           </div>
 
+          </div> <!-- end ov-sub-signals -->
+
+          <div id="ov-sub-scoring" class="ov-subpanel hidden space-y-5">
           <!-- Scoring Sliders + Ranked Table -->
           <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
             <!-- Left: Ranked Table -->
@@ -519,6 +507,9 @@
             </div>
           </div>
 
+          </div> <!-- end ov-sub-scoring -->
+
+          <div id="ov-sub-charts" class="ov-subpanel hidden space-y-5">
           <!-- Bao Dao 3 so & 4 so Panel -->
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
             <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
@@ -564,6 +555,7 @@
               </div>
             </div>
           </div>
+          </div> <!-- end ov-sub-charts -->
         </section>
 
         <!-- TAB 2: HEATMAP 00-99 -->
@@ -658,8 +650,15 @@
           </div>
         </section>
 
-        <!-- TAB 4: BACKTEST -->
-        <section id="tab-backtest" class="tab-panel hidden space-y-6">
+        <!-- TAB 4: BACKTEST & SCORE AUDIT -->
+        <section id="tab-backtest" class="tab-panel hidden space-y-5">
+          <div id="btSubTabs" class="tai-subtabs" role="tablist" aria-label="Nhóm kiểm chứng">
+            <button type="button" class="tai-subtab active" data-bt-sub="audit">Hậu kiểm 100 số v4.3</button>
+            <button type="button" class="tai-subtab" data-bt-sub="roi">Giả lập Vốn &amp; ROI</button>
+            <button type="button" class="tai-subtab" data-bt-sub="journal">Soi từng kỳ</button>
+          </div>
+
+          <div id="bt-sub-roi" class="bt-subpanel hidden space-y-5">
           <!-- 5-Mode Walk-Forward Scorecard -->
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
@@ -781,6 +780,9 @@
             </div>
           </div>
 
+          </div> <!-- end bt-sub-roi -->
+
+          <div id="bt-sub-journal" class="bt-subpanel hidden space-y-5">
           <!-- Interactive Single-Day Real Comparison Inspector -->
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
@@ -819,6 +821,9 @@
             </div>
           </div>
 
+          </div> <!-- end bt-sub-journal -->
+
+          <div id="bt-sub-audit" class="bt-subpanel space-y-5">
           <!-- Score Calibration & Post-Draw Lift Audit (v4.3) -->
           <div id="scoreAuditPanel" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -898,6 +903,7 @@
             </div>
             <div id="btLogicInsightBox" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-slate-200 leading-relaxed"></div>
           </div>
+          </div> <!-- end bt-sub-audit -->
         </section>
 
         <!-- TAB VIETLOTT -->
@@ -4637,6 +4643,16 @@
         document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
         const panel = document.getElementById(`tab-${target}`);
         if (panel) panel.classList.remove('hidden');
+        const expBar = document.getElementById('exploreSubBar');
+        if (expBar) {
+          const isExp = btn.dataset.explore === '1' || target === 'heatmap' || target === 'multiDigit';
+          expBar.classList.toggle('hidden', !isExp);
+          if (isExp) {
+            expBar.querySelectorAll('[data-explore-tab]').forEach(eb => {
+              eb.classList.toggle('active', eb.dataset.exploreTab === target);
+            });
+          }
+        }
         state.activeTab = target;
         if (typeof renderActiveTabIfDirty === 'function') renderActiveTabIfDirty(target);
 
@@ -5944,8 +5960,56 @@
     renderVietlott(0);
     if (typeof syncSegRegionUI === 'function') syncSegRegionUI();
     lucide.createIcons();
+    // ==================== SUB-TABS & COLLAPSIBLE FILTER ====================
+    document.querySelectorAll('[data-ov-sub]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const sub = btn.dataset.ovSub;
+        document.querySelectorAll('[data-ov-sub]').forEach(b => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.ov-subpanel').forEach(p => p.classList.toggle('hidden', p.id !== `ov-sub-${sub}`));
+        if (sub === 'charts' && typeof renderCharts === 'function') {
+          setTimeout(() => { try { renderCharts(); } catch {} }, 20);
+        }
+      });
+    });
+
+    document.querySelectorAll('[data-bt-sub]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const sub = btn.dataset.btSub;
+        document.querySelectorAll('[data-bt-sub]').forEach(b => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.bt-subpanel').forEach(p => p.classList.toggle('hidden', p.id !== `bt-sub-${sub}`));
+        if (sub === 'roi' && typeof renderRoiSimulator === 'function') {
+          setTimeout(() => { try { renderRoiSimulator(); } catch {} }, 20);
+        } else if (sub === 'audit' && typeof renderScoreAuditPanel === 'function') {
+          setTimeout(() => { try { renderScoreAuditPanel(); } catch {} }, 20);
+        }
+      });
+    });
+
+    document.querySelectorAll('[data-explore-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.exploreTab;
+        document.querySelectorAll('[data-explore-tab]').forEach(b => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        const panel = document.getElementById(`tab-${target}`);
+        if (panel) panel.classList.remove('hidden');
+        state.activeTab = target;
+        if (typeof renderActiveTabIfDirty === 'function') renderActiveTabIfDirty(target);
+      });
+    });
+
+    const tfToggle = document.getElementById('tradFilterToggleBtn');
+    const tfBody = document.getElementById('tradFilterBody');
+    const tfChev = document.getElementById('tradFilterChevron');
+    if (tfToggle && tfBody) {
+      tfToggle.addEventListener('click', () => {
+        const isHidden = tfBody.classList.toggle('hidden');
+        tfToggle.setAttribute('aria-expanded', String(!isHidden));
+        if (tfChev) tfChev.textContent = isHidden ? '▸ Mở lọc' : '▾ Thu gọn';
+      });
+    }
+
     // ==================== LAZY TAB RENDERER & SIDEBAR JACKPOTS ====================
-    const _dirtyTabs = {
+    var _dirtyTabs = {
       overview: true,
       heatmap: true,
       multiDigit: true,
@@ -5954,12 +6018,19 @@
       sources: true,
       tickets: true
     };
+    function _ensureDirtyTabs() {
+      if (!_dirtyTabs) {
+        _dirtyTabs = { overview: true, heatmap: true, multiDigit: true, backtest: true, history3m: true, sources: true, tickets: true };
+      }
+      return _dirtyTabs;
+    }
     state.activeTab = state.activeTab || 'overview';
 
     function renderActiveTabIfDirty(tabName) {
+      const dt = _ensureDirtyTabs();
       const tab = tabName || state.activeTab || 'overview';
-      if (!_dirtyTabs[tab]) return;
-      _dirtyTabs[tab] = false;
+      if (!dt[tab]) return;
+      dt[tab] = false;
       if (tab === 'overview') {
         renderCharts();
       } else if (tab === 'heatmap') {
@@ -5979,8 +6050,8 @@
     }
 
     function markTabsDirtyAndRenderActive() {
-      Object.keys(_dirtyTabs).forEach(k => { _dirtyTabs[k] = true; });
-      // Luôn giữ badge số vé sidebar đồng bộ
+      const dt = _ensureDirtyTabs();
+      Object.keys(dt).forEach(k => { dt[k] = true; });
       const badge = document.getElementById('myTicketsCountBadge');
       if (badge) badge.textContent = `${state.myTickets.length} vé`;
       renderActiveTabIfDirty(state.activeTab || 'overview');

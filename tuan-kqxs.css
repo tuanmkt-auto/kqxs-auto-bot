@@ -312,6 +312,50 @@
   flex-shrink: 0;
 }
 
+/* Sub-tabs ngang gọn gàng chuẩn TUẤN AI UI Kit v1.2 */
+.tai-shell .tai-subtabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.35em;
+  padding: 0.28em;
+  border-radius: 0.8em;
+  background: var(--field);
+  border: 1px solid var(--edge);
+}
+
+.tai-shell .tai-subtabs.hidden {
+  display: none !important;
+}
+
+.tai-shell .tai-subtab {
+  border: 1px solid transparent;
+  border-radius: 0.6em;
+  padding: 0.45em 1.05em;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.9em;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.tai-shell .tai-subtab:hover {
+  color: var(--ink);
+}
+
+.tai-shell .tai-subtab.active {
+  background: var(--card);
+  color: var(--action);
+  border-color: var(--edge);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
+}
+
+:root.light .tai-shell .tai-subtab.active {
+  color: var(--action);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+
 /* Giữ màu sắc sắc nét cho các chip số trong Hero Banner trên cả Dark & Light */
 .tai-view .hero-gradient #hero2D button,
 .tai-view .hero-gradient #hero3D span.bg-white\/95,
