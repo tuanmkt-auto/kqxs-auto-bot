@@ -213,7 +213,7 @@ def generate_and_save_morning_predictions(
                     station_preds.append(ex_snap)
                     continue
 
-            res = analyze_region(draws, reg, window_days=windows.get(reg, 180), station=st)
+            res = analyze_region(draws, reg, window_days=windows.get(reg, 180), station=st, include_backtest=False)
             conf = res.get("confidence") or {}
             sig = res.get("structuralSignals") or {}
             scored_all = res.get("top2D") or []
@@ -722,8 +722,20 @@ def export_predictions_history(conn: sqlite3.Connection, out_path: str, limit_da
     items = []
     for d_iso, reg, st, conf, rec, p_json, status, g_json in rows:
         pred_obj = json.loads(p_json)
-        # Bỏ scoreMap100 khỏi file export JSON public để giữ dung lượng nhỏ gọn
         pred_compact = {k: v for k, v in pred_obj.items() if k != "scoreMap100"}
+        grade_compact = None
+        if g_json:
+            g_obj = json.loads(g_json)
+            if isinstance(g_obj.get("scoreAudit"), dict):
+                sa = g_obj["scoreAudit"]
+                g_obj["scoreAudit"] = {
+                    "uniqueDrawn": sa.get("uniqueDrawn"),
+                    "baseRatePct": sa.get("baseRatePct"),
+                    "actualAvgScore": sa.get("actualAvgScore"),
+                    "actualAvgRank": sa.get("actualAvgRank"),
+                    "buckets": sa.get("buckets"),
+                }
+            grade_compact = g_obj
         items.append({
             "date": d_iso,
             "region": reg,
@@ -732,7 +744,7 @@ def export_predictions_history(conn: sqlite3.Connection, out_path: str, limit_da
             "recommendBet": bool(rec),
             "prediction": pred_compact,
             "status": status,
-            "grade": json.loads(g_json) if g_json else None,
+            "grade": grade_compact,
         })
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     with open(out_path, "w", encoding="utf-8") as f:

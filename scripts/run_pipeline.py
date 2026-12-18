@@ -308,7 +308,9 @@ def main() -> None:
     conn.execute("DELETE FROM traditional_draws WHERE source LIKE '%seed%'")
     conn.commit()
 
-    seed_real_data(conn)
+    existing_cnt = conn.execute("SELECT COUNT(*) FROM traditional_draws").fetchone()[0]
+    if existing_cnt < 50:
+        seed_real_data(conn)
     pruned = prune_invalid_weekday_rows(conn)
     if pruned:
         print(f"[CLEAN] Đã dọn {pruned} bản ghi sai lịch đài theo thứ trong tuần.")
@@ -322,12 +324,16 @@ def main() -> None:
                 max_wait_sec=max(0, args.wait_seconds),
                 poll_interval_sec=35,
             )
-            # Bù nhẹ 7 ngày gần nhất nếu có ngày trước thiếu
             added = sync_missing_days(conn, lookback_days=7)
         else:
-            max_lb = args.backfill_days if args.backfill_days > 0 else max(args.mb_days, args.mn_days, args.mt_days)
+            if args.backfill_days > 0:
+                max_lb = args.backfill_days
+            elif existing_cnt >= 500:
+                max_lb = 7
+            else:
+                max_lb = max(args.mb_days, args.mn_days, args.mt_days)
             added = sync_missing_days(conn, lookback_days=max_lb)
-        print(f"[INFO] Đã đồng bộ thêm {added} bản ghi mới từ mạng.")
+        print(f"[INFO] Đã đồng bộ thêm {added} bản ghi mới từ mạng (lookback={max_lb if args.mode != 'post_draw' else 7} ngày).")
 
     if args.mode == "morning":
         morning_data = generate_and_save_morning_predictions(

@@ -866,6 +866,7 @@ def analyze_region(
     window_days: Optional[int] = None,
     weights: Optional[Dict[str, float]] = None,
     station: str = "all",
+    include_backtest: bool = True,
 ) -> Dict:
     if window_days is None:
         window_days = DEFAULT_REGION_WINDOWS.get(region, 90)
@@ -982,12 +983,6 @@ def analyze_region(
     today_confidence = compute_period_confidence(
         scored_2d, structural_signals["muteHeads"], structural_signals["muteTails"]
     )
-    cross_station_pairs = _compute_cross_station_matrix(full_by_date, scored_2d, limit=4)
-    auto_tuned = auto_tune_weights_walkforward(
-        daily_t2_lists, daily_t2_sets, daily_db_tails, daily_dd_lists, daily_stations, region,
-        daily_prim_t2=daily_prim_t2, sorted_dates=sorted_dates,
-    )
-
     dau_duoi_ranked = sorted(scored_2d, key=lambda x: (x["ddScore"], x["ddHits"], x["score"]), reverse=True)
 
     cang3_counter = collections.Counter(s[0] for day in daily_t3_lists for s in day if len(s) == 3)
@@ -1014,6 +1009,34 @@ def analyze_region(
 
     da_thang_pairs = _compute_pair_lift_candidates(all_station_t2_sets, scored_2d, top_k_pool=15, limit=4)
     da_xien_pairs = _compute_pair_lift_candidates(daily_two_station_sets, scored_2d, top_k_pool=15, limit=4)
+
+    if not include_backtest:
+        return {
+            "region": region,
+            "station": station,
+            "availableStations": available_stations,
+            "usedBayesShrinkage": used_bayes_shrinkage,
+            "windowDays": window_days,
+            "periodsAnalyzed": num_periods,
+            "tablesAnalyzed": total_tables,
+            "latestDate": dt.date.fromisoformat(sorted_dates[-1]).strftime("%d/%m/%Y") if sorted_dates else "",
+            "confidence": today_confidence,
+            "structuralSignals": structural_signals,
+            "cang3": top_cang3,
+            "cang4": top_cang4,
+            "top2D": scored_2d,
+            "dauDuoiTop": dau_duoi_ranked[:8],
+            "top3D": scored_3d,
+            "top4D": scored_4d,
+            "daThangPairs": da_thang_pairs,
+            "daXienPairs": da_xien_pairs,
+        }
+
+    cross_station_pairs = _compute_cross_station_matrix(full_by_date, scored_2d, limit=4)
+    auto_tuned = auto_tune_weights_walkforward(
+        daily_t2_lists, daily_t2_sets, daily_db_tails, daily_dd_lists, daily_stations, region,
+        daily_prim_t2=daily_prim_t2, sorted_dates=sorted_dates,
+    )
 
     multiset_3d = collections.Counter("".join(sorted(s)) for day in daily_t3_lists for s in day if len(s) == 3)
     multiset_4d = collections.Counter("".join(sorted(s)) for day in daily_t4_lists for s in day if len(s) == 4)

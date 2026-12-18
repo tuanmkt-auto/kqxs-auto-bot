@@ -3059,14 +3059,20 @@
       renderAdvancedSignalsPanel();
       renderSpecialModes();
       renderRankingTable();
-      renderHeatmap();
-      renderMultiDigitTab();
-      renderBacktestTab();
-      if (typeof renderScoreAuditPanel === 'function') renderScoreAuditPanel();
-      renderHistory3MTab();
-      renderCharts();
-      renderBotPreview();
-      renderMyTicketsTab();
+      // Lazy-render: chỉ vẽ các tab đang hiển thị để kéo slider & lọc mượt 60fps
+      if (typeof markTabsDirtyAndRenderActive === 'function') {
+        markTabsDirtyAndRenderActive();
+      } else {
+        renderHeatmap();
+        renderMultiDigitTab();
+        renderBacktestTab();
+        if (typeof renderScoreAuditPanel === 'function') renderScoreAuditPanel();
+        renderHistory3MTab();
+        renderCharts();
+        renderBotPreview();
+        renderMyTicketsTab();
+      }
+      if (typeof updateSidebarJackpots === 'function') updateSidebarJackpots();
     }
 
     function renderSpecialModes() {
@@ -4173,8 +4179,10 @@
       });
 
       const rows = getAllHistoryRowsFiltered();
-      document.getElementById('historyCountBadge').textContent = `Hiển thị ${rows.length} bảng`;
-      tbody.innerHTML = rows.map(r => {
+      const limit = state.historyLimit || 120;
+      const visibleRows = rows.slice(0, limit);
+      document.getElementById('historyCountBadge').textContent = `Hiển thị ${visibleRows.length}/${rows.length} bảng`;
+      let htmlRows = visibleRows.map(r => {
         const regBadge = r.regCode === 'MB'
           ? 'bg-blue-100 text-blue-800'
           : r.regCode === 'MN'
@@ -4191,6 +4199,17 @@
           </tr>
         `;
       }).join('');
+      if (rows.length > visibleRows.length) {
+        htmlRows += `<tr><td colspan="6" class="py-3 text-center"><button type="button" id="historyLoadMoreBtn" class="tai-btn" style="min-height:2.2em;padding:0.3em 1em;font-size:0.85em;">Xem thêm (+120 bảng • còn ${rows.length - visibleRows.length} bảng)</button></td></tr>`;
+      }
+      tbody.innerHTML = htmlRows;
+      const moreBtn = document.getElementById('historyLoadMoreBtn');
+      if (moreBtn) {
+        moreBtn.addEventListener('click', () => {
+          state.historyLimit = (state.historyLimit || 120) + 120;
+          renderHistory3MTab();
+        });
+      }
     }
 
     function renderCharts() {
@@ -4378,9 +4397,13 @@
       };
       renderAll();
     }
+    let _tradInputTimer = null;
     ['tradIncludeInput', 'tradExcludeInput'].forEach(id => {
       const el = document.getElementById(id);
-      if (el) el.addEventListener('input', syncTradFilters);
+      if (el) el.addEventListener('input', () => {
+        clearTimeout(_tradInputTimer);
+        _tradInputTimer = setTimeout(syncTradFilters, 120);
+      });
     });
     ['tradHeadSelect', 'tradTailSelect', 'tradHideDeepGan', 'tradBoostStructural'].forEach(id => {
       const el = document.getElementById(id);
@@ -4527,9 +4550,12 @@
       });
     });
 
+    let _histSearchTimer = null;
     document.getElementById('historySearchInput').addEventListener('input', (e) => {
       state.historySearch = e.target.value;
-      renderHistory3MTab();
+      state.historyLimit = 120;
+      clearTimeout(_histSearchTimer);
+      _histSearchTimer = setTimeout(renderHistory3MTab, 120);
     });
 
     document.getElementById('exportCsv3MBtn').addEventListener('click', () => {
@@ -4611,6 +4637,8 @@
         document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
         const panel = document.getElementById(`tab-${target}`);
         if (panel) panel.classList.remove('hidden');
+        state.activeTab = target;
+        if (typeof renderActiveTabIfDirty === 'function') renderActiveTabIfDirty(target);
 
         if (window.matchMedia('(max-width:850px)').matches && typeof window.taiSetMenu === 'function') {
           window.taiSetMenu(false);
@@ -5669,7 +5697,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `ant_so_ve_${getRegionScheduleInfo().todayIso}.json`;
+        a.download = `tuan_ai_so_ve_${getRegionScheduleInfo().todayIso}.json`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
@@ -5916,6 +5944,62 @@
     renderVietlott(0);
     if (typeof syncSegRegionUI === 'function') syncSegRegionUI();
     lucide.createIcons();
+    // ==================== LAZY TAB RENDERER & SIDEBAR JACKPOTS ====================
+    const _dirtyTabs = {
+      overview: true,
+      heatmap: true,
+      multiDigit: true,
+      backtest: true,
+      history3m: true,
+      sources: true,
+      tickets: true
+    };
+    state.activeTab = state.activeTab || 'overview';
+
+    function renderActiveTabIfDirty(tabName) {
+      const tab = tabName || state.activeTab || 'overview';
+      if (!_dirtyTabs[tab]) return;
+      _dirtyTabs[tab] = false;
+      if (tab === 'overview') {
+        renderCharts();
+      } else if (tab === 'heatmap') {
+        renderHeatmap();
+      } else if (tab === 'multiDigit') {
+        renderMultiDigitTab();
+      } else if (tab === 'backtest') {
+        renderBacktestTab();
+        if (typeof renderScoreAuditPanel === 'function') renderScoreAuditPanel();
+      } else if (tab === 'history3m') {
+        renderHistory3MTab();
+      } else if (tab === 'sources') {
+        renderBotPreview();
+      } else if (tab === 'tickets') {
+        renderMyTicketsTab();
+      }
+    }
+
+    function markTabsDirtyAndRenderActive() {
+      Object.keys(_dirtyTabs).forEach(k => { _dirtyTabs[k] = true; });
+      // Luôn giữ badge số vé sidebar đồng bộ
+      const badge = document.getElementById('myTicketsCountBadge');
+      if (badge) badge.textContent = `${state.myTickets.length} vé`;
+      renderActiveTabIfDirty(state.activeTab || 'overview');
+    }
+
+    function formatShortJackpot(jpStr, fallback) {
+      const m = String(jpStr || '').replace(/\./g, '').match(/(\d{9,})/);
+      if (!m) return fallback;
+      const bil = Math.round(Number(m[1]) / 1e8) / 10;
+      return `${bil}tỷ`;
+    }
+
+    function updateSidebarJackpots() {
+      const mEl = document.getElementById('sideMegaJp');
+      const pEl = document.getElementById('sidePowerJp');
+      if (mEl && VIETLOTT_DATA.mega645) mEl.textContent = formatShortJackpot(VIETLOTT_DATA.mega645.jackpot, '6/45');
+      if (pEl && VIETLOTT_DATA.power655) pEl.textContent = formatShortJackpot(VIETLOTT_DATA.power655.jackpot, '6/55');
+    }
+
     // ==================== HẬU KIỂM PHÂN BỔ ĐIỂM 100 SỐ (v4.3) ====================
     let PREDICTIONS_HISTORY = null;
     let scoreBucketChartInstance = null;
