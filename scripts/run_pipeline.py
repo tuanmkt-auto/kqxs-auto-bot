@@ -7,6 +7,7 @@ Nạp sẵn dữ liệu thật từ Minh Ngọc, Xoso.com.vn & Xosodaiphat.com m
 
 import argparse
 import collections
+from contextlib import closing
 import csv
 import datetime as dt
 import json
@@ -301,11 +302,15 @@ def main() -> None:
     )
     args = parser.parse_args()
 
+    with closing(init_db(DB_PATH)) as conn:
+        run_pipeline(conn, args)
+
+
+def run_pipeline(conn: sqlite3.Connection, args: argparse.Namespace) -> None:
     target_date = dt.date.fromisoformat(args.target_date) if args.target_date else vn_today()
     target_regions = [r.strip().lower() for r in args.regions.split(",") if r.strip()]
     region_windows = {"mb": args.mb_days, "mn": args.mn_days, "mt": args.mt_days}
 
-    conn = init_db(DB_PATH)
     conn.execute("DELETE FROM traditional_draws WHERE source LIKE '%seed%'")
     conn.commit()
 

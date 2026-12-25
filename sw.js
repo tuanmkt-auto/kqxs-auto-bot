@@ -1,5 +1,5 @@
-const CACHE_NAME = 'tuan-ai-kqxs-v4.6';
-const ASSETS = ['./', './index.html', './huong-dan.html', './ui.css', './tuan-kqxs.css', './manifest.json', './assets/tuan-ai-icon.png'];
+const CACHE_NAME = 'tuan-ai-kqxs-v4.7';
+const ASSETS = ['./js/app.js', './js/draws.js', './js/scoring.js', './', './index.html', './huong-dan.html', './ui.css', './tuan-kqxs.css', './manifest.json', './assets/tuan-ai-icon.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -10,7 +10,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('tuan-ai-kqxs-') && k !== CACHE_NAME).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -18,7 +18,10 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
   const isNetworkFirst =
+    url.pathname.endsWith('.js') ||
+    url.pathname.endsWith('/predictions_history.json') ||
     event.request.mode === 'navigate' ||
     url.pathname.endsWith('/') ||
     url.pathname.endsWith('index.html') ||
@@ -34,10 +37,10 @@ self.addEventListener('fetch', (event) => {
           }
           return res;
         })
-        .catch(() => caches.match(event.request))
+        .catch(() => caches.open(CACHE_NAME).then(cache => cache.match(event.request)))
     );
     return;
   }
 
-  event.respondWith(caches.match(event.request).then((cached) => cached || fetch(event.request)));
+  event.respondWith(caches.open(CACHE_NAME).then(cache => cache.match(event.request)).then((cached) => cached || fetch(event.request)));
 });

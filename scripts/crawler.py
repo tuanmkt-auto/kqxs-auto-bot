@@ -40,12 +40,6 @@ def vn_today() -> dt.date:
     return vn_now().date()
 
 
-def expected_station_count(region: str, target_date: dt.date) -> int:
-    """Số đài mở thưởng chuẩn theo từng miền và thứ trong tuần (Python weekday: 0=T2 .. 6=CN)."""
-    stations = get_stations_for_date(region, target_date)
-    return len(stations) if stations else 1
-
-
 def is_region_drawn_today(region: str, now_vn: Optional[dt.datetime] = None) -> bool:
     """Kiểm tra miền đã tới khung giờ mở thưởng hôm nay theo giờ Việt Nam (UTC+7) chưa."""
     now = now_vn or vn_now()
@@ -545,6 +539,37 @@ def crawl_Vietlott_homepage(conn: sqlite3.Connection) -> int:
     return saved
 
 
+def complete_prizes(region, prizes):
+    # (number of results, digits per result), starting with DB.
+    layout = ([(1,5),(1,5),(2,5),(6,5),(4,4),(6,4),(3,3),(4,2)]
+              if region == "mb" else
+              [(1,6),(1,5),(1,5),(2,5),(7,5),(1,4),(3,4),(1,3),(1,2)])
+    if not isinstance(prizes, dict) or len(prizes) != len(layout):
+        return False
+    for i, (count, digits) in enumerate(layout):
+        values = prizes.get(f"G{i}" if i else "DB")
+        if not isinstance(values, list) or len(values) != count:
+            return False
+        if any(not isinstance(v, str) or len(v) != digits or not v.isascii() or not v.isdigit() for v in values):
+            return False
+    return True
+
+
+def missing_stations(conn, region, target_date):
+    expected = set(get_stations_for_date(region, target_date))
+    rows = conn.execute(
+        "SELECT station, prizes_json FROM traditional_draws WHERE draw_date = ? AND region = ?",
+        (target_date.isoformat(), region),
+    )
+    for station, raw in rows:
+        try:
+            if complete_prizes(region, json.loads(raw)):
+                expected.discard(station)
+        except json.JSONDecodeError:
+            continue
+    return expected
+
+
 def crawl_date(conn: sqlite3.Connection, target_date: dt.date, sleep_sec: float = 0.35) -> int:
     """Cào đầy đủ 3 miền cho một ngày cụ thể (chỉ bỏ qua khi đã đủ số đài chuẩn theo thứ trong tuần)."""
     date_iso = target_date.isoformat()
@@ -565,36 +590,31 @@ def crawl_date(conn: sqlite3.Connection, target_date: dt.date, sleep_sec: float 
             continue
         if target_date == today_vn_d and not is_region_drawn_today(region, now_vn_dt):
             continue
-        need_stations = expected_station_count(region, target_date)
-        cur = conn.execute(
-            "SELECT COUNT(*) FROM traditional_draws WHERE draw_date = ? AND region = ?",
-            (date_iso, region),
-        )
-        if cur.fetchone()[0] >= need_stations:
+        missing = missing_stations(conn, region, target_date)
+        if not missing:
             continue
 
         html = fetch_html(url)
-        records: List[Dict] = []
         if region == "mb":
             rec = parse_minhngoc_mb(html, date_iso)
-            if rec:
-                records = [rec]
+            records = [rec] if rec else []
         else:
             records = parse_minhngoc_mn_mt(html, date_iso, region)
 
-        if len(records) < need_stations:
-            fb2 = parse_xoso_com_vn_fallback(date_iso, region)
-            if len(fb2) > len(records):
-                records = fb2
-        if len(records) < need_stations:
-            fb3 = parse_xosodaiphat_fallback(date_iso, region)
-            if len(fb3) > len(records):
-                records = fb3
+        accepted = {}
+        for fallback in (None, parse_xoso_com_vn_fallback, parse_xosodaiphat_fallback):
+            if fallback:
+                records = fallback(date_iso, region)
+            for r in records:
+                station = normalize_station_name(r["station"])
+                if (station in missing and r["draw_date"] == date_iso and r["region"] == region
+                        and complete_prizes(region, r.get("prizes"))):
+                    accepted[station] = r
+                    missing.remove(station)
+            if not missing:
+                break
 
-        for r in records:
-            st_norm = normalize_station_name(r["station"])
-            if not is_valid_station_for_date(r["region"], st_norm, target_date):
-                continue
+        for st_norm, r in accepted.items():
             conn.execute(
                 """
                 INSERT OR REPLACE INTO traditional_draws
@@ -644,13 +664,7 @@ def has_complete_results(conn: sqlite3.Connection, target_date: dt.date, regions
     missing: List[str] = []
     for reg in regions:
         if reg in ("mb", "mn", "mt"):
-            expected = set(get_stations_for_date(reg, target_date))
-            rows = conn.execute(
-                "SELECT station FROM traditional_draws WHERE draw_date = ? AND region = ?",
-                (date_iso, reg),
-            ).fetchall()
-            got = {r[0] for r in rows}
-            diff = sorted(expected - got)
+            diff = sorted(missing_stations(conn, reg, target_date))
             if diff:
                 missing.append(f"{reg.upper()}({', '.join(diff)})")
         elif reg == "vietlott":

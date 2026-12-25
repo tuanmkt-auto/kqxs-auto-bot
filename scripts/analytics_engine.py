@@ -303,6 +303,19 @@ def _detect_structural_signals(daily_t2_lists: List[List[str]], daily_db_tails: 
     }
 
 
+def _js_round(value):
+    # Match Math.round, including halfway cases.
+    base = math.floor(value)
+    return base + int(value - base >= 0.5)
+
+
+def _weighted_score(weights, features):
+    freq, cycle, cond, recent, bonus = features
+    raw = (weights["freq"] * freq + weights["cycle"] * cycle
+           + weights["cond"] * cond + weights["recent"] * recent + bonus)
+    return min(97, max(20, _js_round(raw)))
+
+
 def _score_2d_slice(
     daily_t2_lists: List[List[str]],
     daily_t2_sets: List[set],
@@ -311,6 +324,7 @@ def _score_2d_slice(
     daily_dd_lists: List[List[str]] = None,
     struct_sig_override: Optional[Dict] = None,
     dow_info: Optional[Dict] = None,
+    tune_features: Optional[List[Tuple]] = None,
 ) -> List[Dict]:
     num_periods = max(1, len(daily_t2_lists))
     freq_counter = collections.Counter()
@@ -325,6 +339,7 @@ def _score_2d_slice(
     markov_counts: Dict[str, collections.Counter] = collections.defaultdict(collections.Counter)
     markov_totals: collections.Counter = collections.Counter()
 
+    last_t2_set = daily_t2_sets[-1] if daily_t2_sets else set()
     for idx, t2_list in enumerate(daily_t2_lists):
         age = (num_periods - 1) - idx
         decay = math.exp(-age / 14.0)
@@ -345,15 +360,13 @@ def _score_2d_slice(
             prev_set = daily_t2_sets[idx - 1]
             repeat_opportunities += len(prev_set)
             repeat_hits += len(prev_set & cur_set)
-            for p_num in prev_set:
+            for p_num in prev_set & last_t2_set:
                 markov_totals[p_num] += 1
-                for c_num in cur_set:
-                    markov_counts[p_num][c_num] += 1
+                markov_counts[p_num].update(cur_set)
 
     last_db_tail = daily_db_tails[-1] if daily_db_tails else ""
     last_t2_list = daily_t2_lists[-1] if daily_t2_lists else []
     last_t2_counter = collections.Counter(last_t2_list)
-    last_t2_set = daily_t2_sets[-1] if daily_t2_sets else set()
 
     struct_sig = struct_sig_override if struct_sig_override is not None else _detect_structural_signals(daily_t2_lists, daily_db_tails)
 
@@ -384,7 +397,7 @@ def _score_2d_slice(
     if cond_total < 3 and len(last_db_tail) == 2:
         for idx in range(1, num_periods):
             prev_db = daily_db_tails[idx - 1]
-            if prev_db and prev_db[0] == last_db_tail[0]:
+            if prev_db and prev_db != last_db_tail and prev_db[0] == last_db_tail[0]:
                 cond_total += 1
                 for n in daily_t2_sets[idx]:
                     cond_hits[n] += 1
@@ -401,7 +414,7 @@ def _score_2d_slice(
         if last_t2_set:
             probs = [
                 (markov_counts[p_num][num] + 0.66) / (markov_totals[p_num] + 3.0)
-                for p_num in last_t2_set
+                for p_num in sorted(last_t2_set)
             ]
             markov_probs[num] = sum(probs) / len(probs)
         else:
@@ -417,12 +430,11 @@ def _score_2d_slice(
         idxs = appearances_idx[num]
         gap_days = (num_periods - 1 - idxs[-1]) if idxs else num_periods
         if len(idxs) >= 2:
-            diffs = [idxs[k] - idxs[k - 1] for k in range(1, len(idxs))]
-            avg_gap = max(2, round(sum(diffs) / len(diffs)))
+            avg_gap = max(2, _js_round((idxs[-1] - idxs[0]) / (len(idxs) - 1)))
         else:
-            avg_gap = max(3, round(num_periods / max(1, len(idxs) + 1)))
+            avg_gap = max(3, _js_round(num_periods / max(1, len(idxs) + 1)))
 
-        z_score = round((f_cnt - expected_mu) / expected_sigma, 2)
+        z_score = _js_round((f_cnt - expected_mu) / expected_sigma * 100) / 100
         s_freq = min(100.0, max(15.0, 58.0 + z_score * 16.0))
 
         ratio = gap_days / max(1.0, float(avg_gap))
@@ -433,10 +445,10 @@ def _score_2d_slice(
         else:
             s_cycle = 25.0
 
-        cond_pct = round(((cond_hits[num] + 0.5) / (cond_total + 2.5)) * 100.0)
+        cond_pct = _js_round(((cond_hits[num] + 0.5) / (cond_total + 2.5)) * 100.0)
         s_cond_db = min(100.0, (cond_pct / 35.0) * 100.0)
         mk_p = markov_probs[num]
-        mk_pct = round(mk_p * 100.0, 1)
+        mk_pct = _js_round(mk_p * 1000) / 10
         mk_span = max(0.01, max_markov - min_markov)
         s_markov = 45.0 + 55.0 * ((mk_p - min_markov) / mk_span)
         s_cond_combined = 0.45 * s_cond_db + 0.55 * s_markov
@@ -490,14 +502,12 @@ def _score_2d_slice(
         s_recent = min(100.0, s_ewma * 0.86 + lo_roi_bonus + mute_bonus)
 
         dow_bonus = 2.8 if (dow_count >= 4 and dow_freq[num] >= max(2.0, dow_max * 0.72)) else 0.0
-        raw_score = (
-            weights["freq"] * s_freq
-            + weights["cycle"] * s_cycle
-            + weights["cond"] * s_cond_combined
-            + weights["recent"] * s_recent
-            + dow_bonus
-        )
-        final_score = int(min(97, max(20, round(raw_score))))
+        features = (s_freq, s_cycle, s_cond_combined, s_recent, dow_bonus)
+        if tune_features is not None:
+            # Keep unrounded components in numeric order for stable ranking ties.
+            tune_features.append((num, z_score, f_cnt, features))
+            continue
+        final_score = _weighted_score(weights, features)
 
         dd_hits = dd_counter[num]
         num_sum = (int(num[0]) + int(num[1])) % 10
@@ -740,7 +750,7 @@ def auto_tune_weights_walkforward(
     pay_u = 80.0 if region == "mb" else 75.0
 
     best_cfg = candidates[0]
-    if actual_eval == 0:
+    if actual_eval < 2:
         return {
             "bestWeightsPct": {
                 "freq": int(round(best_cfg["freq"] * 100)),
@@ -753,55 +763,46 @@ def auto_tune_weights_walkforward(
             "roiPct": 0.0,
             "totalNhay": 0,
             "evaluatedPeriods": 0,
+            "tuningPeriods": 0,
         }
 
     prim_lists = daily_prim_t2 if daily_prim_t2 is not None else [
         extract_tails_from_prizes(recs[0]["prizes"])[0] for recs in daily_stations
     ]
-    pre_sigs = {t: _detect_structural_signals(prim_lists[:t], daily_db_tails[:t]) for t in range(eval_start, n_per)}
-    pre_dows = {
-        t: ({"dates": sorted_dates[:t], "target_dow": _js_dow(sorted_dates[t])} if sorted_dates else None)
-        for t in range(eval_start, n_per)
-    }
+    periods = []
+    for t in range(eval_start, n_per):
+        features = []
+        _score_2d_slice(
+            daily_t2_lists[:t], daily_t2_sets[:t], daily_db_tails[:t], {},
+            struct_sig_override=_detect_structural_signals(prim_lists[:t], daily_db_tails[:t]),
+            dow_info={"dates": sorted_dates[:t], "target_dow": _js_dow(sorted_dates[t])} if sorted_dates else None,
+            tune_features=features,
+        )
+        periods.append((features, collections.Counter(prim_lists[t])))
 
-    best_obj = -1e9
-    best_metrics = {}
+    holdout = max(1, actual_eval // 4)
+    tuning = periods[:-holdout]
 
-    for cand in candidates:
-        w = {k: cand[k] for k in ("freq", "cycle", "cond", "recent")}
-        hit_days = 0
-        total_nhay = 0
-        for t in range(eval_start, n_per):
-            sc = _score_2d_slice(
-                daily_t2_lists[:t],
-                daily_t2_sets[:t],
-                daily_db_tails[:t],
-                w,
-                daily_dd_lists[:t],
-                struct_sig_override=pre_sigs[t],
-                dow_info=pre_dows[t],
-            )
-            top6 = [x["num"] for x in sc[:6]]
-            p_t2, _, _, _, _ = extract_tails_from_prizes(daily_stations[t][0]["prizes"])
-            cnt = collections.Counter(p_t2)
-            nh = sum(cnt[n] for n in top6)
-            if nh > 0:
-                hit_days += 1
-                total_nhay += nh
-        total_cost = actual_eval * 6 * cost_u
-        total_rev = total_nhay * pay_u
-        roi = round(((total_rev - total_cost) / max(1.0, total_cost)) * 100.0, 1)
-        hit_pct = round((hit_days / actual_eval) * 100.0, 1)
-        obj = roi * 0.65 + hit_pct * 0.35
-        if obj > best_obj:
-            best_obj = obj
-            best_cfg = cand
-            best_metrics = {
-                "hitRatePct": hit_pct,
-                "roiPct": roi,
-                "totalNhay": total_nhay,
-                "evaluatedPeriods": actual_eval,
-            }
+    def evaluate(cand, sample):
+        hits = []
+        for features, cnt in sample:
+            ranked = sorted(features, key=lambda x: (_weighted_score(cand, x[3]), x[1], x[2]), reverse=True)
+            hits.append(sum(cnt[row[0]] for row in ranked[:6]))
+        cost = len(sample) * 6 * cost_u
+        return {
+            "hitRatePct": _js_round(sum(n > 0 for n in hits) / len(sample) * 1000) / 10,
+            "roiPct": _js_round((sum(hits) * pay_u - cost) / cost * 1000) / 10,
+            "totalNhay": sum(hits),
+            "evaluatedPeriods": len(sample),
+        }
+
+    def objective(cand):
+        metrics = evaluate(cand, tuning)
+        return metrics["roiPct"] * 0.65 + metrics["hitRatePct"] * 0.35
+
+    best_cfg = max(candidates, key=objective)
+    best_metrics = evaluate(best_cfg, periods[-holdout:])
+    best_metrics["tuningPeriods"] = len(tuning)
 
     return {
         "bestWeightsPct": {

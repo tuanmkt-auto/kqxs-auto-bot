@@ -7,7 +7,7 @@
 Hệ thống tự động cào KQXS 3 Miền + Vietlott, phân tích xác suất, quản trị vốn & gửi bản tin Telegram hằng ngày — thuộc hệ sinh thái công cụ tự động hóa **Tuấn AI**.
 
 Bộ mã nguồn vận hành **100% miễn phí trên GitHub (GitHub Actions + GitHub Pages)** và cài đặt như ứng dụng thật (PWA) trên iPhone / Android:
-- **Tự động 3 khung giờ mở thưởng mỗi ngày:** Máy chủ GitHub chạy ngầm lúc **16h45 (MN), 17h45 (MT) và 18h45 (MB & Vietlott)**, đối chiếu chéo 3 nguồn (`minhngoc.net.vn`, `xoso.com.vn`, `xosodaiphat.com`), lưu vào SQLite (`data/lottery_history.db`) và xuất `data/latest_analytics.json`.
+- **Lịch GitHub Actions theo giờ Việt Nam** gồm 06:45 (nhận định sáng), 16:35 (MN), 17:35 (MT) và 18:30 (MB & Vietlott). Đây là giờ lên lịch, thời điểm có kết quả còn phụ thuộc vào nguồn dữ liệu. Pipeline thu thập dữ liệu (`minhngoc.net.vn`, `xoso.com.vn`, `xosodaiphat.com`), lưu vào SQLite (`data/lottery_history.db`) và xuất `data/latest_analytics.json`.
 - **Trọn bộ 3 nhóm nâng cấp v4.0:**
   1. **Logic & Cầu nâng cao:** Quét tự động **Đầu/Đuôi câm bật lại**, **Cầu cặp lộn đối xứng (`AB–BA`)**, **Chu kỳ Tổng ĐB (Modulo 10)**, **Ma trận tương quan chéo 2 đài**, **Chỉ số Độ Hội Tụ Kỳ Quay (No-Bet Filter)** và **Auto-Tune Trọng số Walk-Forward**.
   2. **Bao số rút gọn Vietlott (Abbreviated Wheeling):** Nén dàn 8–12 bóng thành 4–14 vé đơn (tiết kiệm 85,7%–98,5% chi phí so với mua vé Bao đầy đủ) kèm bảng kiểm định bảo chứng tổ hợp trực tiếp.
@@ -39,3 +39,21 @@ Bộ mã nguồn vận hành **100% miễn phí trên GitHub (GitHub Actions + G
 5. **Ghim thành App trên điện thoại:**
    - **iPhone (Safari):** Mở link GitHub Pages -> bấm **Chia sẻ** -> **Thêm vào MH chính (Add to Home Screen)**.
    - **Android (Chrome):** Mở link -> bấm dấu **3 chấm** -> **Cài đặt ứng dụng / Thêm vào màn hình chính**.
+
+## Kiểm thử cục bộ
+
+Chạy từ thư mục gốc với Python và Node.js. Các lệnh này không gọi mạng hay sửa cơ sở dữ liệu gốc.
+
+```sh
+python -B -m unittest discover -s tests -v
+node tests/scoring.js
+node --check sw.js
+```
+
+### Cập nhật Auto-Tune và triển khai
+
+Giữ thư mục `js/` cùng cấp với `index.html`. Giao diện dùng `js/draws.js` cho dữ liệu dự phòng, `js/scoring.js` cho tính điểm và Auto-Tune, `js/app.js` cho giao diện. Khi triển khai cần đưa lên cả ba tệp và `sw.js`.
+
+Auto-Tune cần ít nhất 7 kỳ. Sau 5 kỳ khởi đầu, công cụ lấy tối đa 20 kỳ gần nhất, giữ riêng một phần tư số kỳ cuối (làm tròn xuống, tối thiểu 1 kỳ) để đánh giá. Với 20 kỳ, 15 kỳ dùng chọn trọng số và 5 kỳ cuối dùng báo cáo. Mỗi kỳ chỉ dùng lịch sử trước ngày quay để tính điểm. Các chỉ số trong `autoTunedWeights` phản ánh nhóm đánh giá. Bảng backtest thông thường vẫn mô phỏng trọng số đang chọn trên lịch sử và có thể trùng với giai đoạn chọn trọng số.
+
+GitHub Actions chạy kiểm thử trước bước cập nhật dữ liệu. Kiểm thử đối chiếu cần Python, Node.js và tệp SQLite trong `data/`. Crawler dùng nguồn dự phòng để bổ sung đài thiếu, ưu tiên bảng hợp lệ đầu tiên cho mỗi đài.

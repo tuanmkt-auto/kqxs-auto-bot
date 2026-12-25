@@ -50,6 +50,16 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run offline regression tests
+        run: |
+          python -B -m unittest discover -s tests -v
+          node tests/scoring.js
+          node --check sw.js
+
       - name: Resolve Schedule Mode & Target Regions
         id: ctx
         run: |
